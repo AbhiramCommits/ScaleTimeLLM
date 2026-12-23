@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON="${PYTHON:-python}"
 CONFIG="${CONFIG:-configs/real.yaml}"
+COST_CONFIG="${COST_CONFIG:-configs/real_cost.yaml}"
 GPU="${GPU:-RTX 4090}"
 PRICE="${PRICE:-0.69}"
 # FP16 tensor-core peak with FP16 accumulation, no sparsity, from NVIDIA's Ada
@@ -21,6 +22,6 @@ step verifier
 step sweep
 "$PYTHON" -m scaletimellm.cli sweep --config "$CONFIG"
 step measure
-"$PYTHON" -m scaletimellm.cli measure --config "$CONFIG" --gpu "$GPU" \
+"$PYTHON" -m scaletimellm.cli measure --config "$COST_CONFIG" --latency-problems 12 --gpu "$GPU" \
   --gpu-price-per-hour "$PRICE" --gpu-peak-tflops "$PEAK_TFLOPS"
 step done

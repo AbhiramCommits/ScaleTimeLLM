@@ -56,7 +56,19 @@ def measure_strategies(
     """Measure every deployable strategy, budget, task and model in ``config``."""
     seed = config.seeds[0]
     strategies = [s for s in config.resolved_strategies() if not s.endswith(("_oracle", "_length"))]
-    rows = []
+    rows: list[dict[str, Any]] = []
+    payload = {
+        "gpu": gpu_name,
+        "gpu_price_per_hour": gpu_price_per_hour,
+        "gpu_peak_tflops_fp16": gpu_peak_tflops,
+        "concurrency": config.backend.concurrency,
+        "latency_problems": latency_problems,
+        "seed": seed,
+        "max_new_tokens": config.max_new_tokens,
+        "rows": rows,
+    }
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     for model in config.resolved_models():
         backend = make_backend(config, model)
         for task_name in config.resolved_tasks():
@@ -100,25 +112,13 @@ def measure_strategies(
                         / (gpu_peak_tflops * 1e12),
                     }
                     rows.append(row)
+                    path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
                     print(
                         f"[measure] {model.name} {task_name} {strategy_name} b{budget}: "
                         f"p50={row['latency_p50_s']:.2f}s {row['output_tokens_per_s']:.0f} tok/s "
                         f"correct={correct}/{row['problems']}",
                         flush=True,
                     )
-    payload = {
-        "gpu": gpu_name,
-        "gpu_price_per_hour": gpu_price_per_hour,
-        "gpu_peak_tflops_fp16": gpu_peak_tflops,
-        "concurrency": config.backend.concurrency,
-        "latency_problems": latency_problems,
-        "seed": seed,
-        "max_new_tokens": config.max_new_tokens,
-        "rows": rows,
-    }
-    path = Path(output_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
     return payload
 
 
