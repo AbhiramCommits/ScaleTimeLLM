@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.5416666666666666,
+  "auroc": 0.6562209697963741,
+  "ece": 0.18290247259855696,
+  "mean_score_negative": 0.49753746987548786,
+  "mean_score_positive": 0.8263275562447283,
+  "n": 2400,
+  "n_problems": 300,
+  "positive_rate": 0.46458333333333335,
+  "random_selection_accuracy": 0.46458333333333335,
+  "top1_minus_random": 0.07874999999999999,
+  "top1_selection_accuracy": 0.5433333333333333
+}

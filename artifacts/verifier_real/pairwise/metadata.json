@@ -1,0 +1,61 @@
+{
+  "data": {
+    "backend": "vllm_server",
+    "eval_positive": 1115,
+    "eval_positive_rate": 0.46458333333333335,
+    "eval_rows": 2400,
+    "k": 8,
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "n_eval_problems": 300,
+    "n_params": 494032768,
+    "n_train_problems": 1500,
+    "paths": {
+      "eval": "artifacts/verifier_real/data/eval.jsonl",
+      "train": "artifacts/verifier_real/data/train.jsonl"
+    },
+    "seed": 0,
+    "synthetic": false,
+    "task": "gsm8k",
+    "train_positive": 5353,
+    "train_positive_rate": 0.44608333333333333,
+    "train_rows": 12000
+  },
+  "epochs": 15,
+  "objective": "pairwise",
+  "seed": 0,
+  "training_info": {
+    "best_eval_auroc": 0.6562195739037882,
+    "history": [
+      {
+        "epoch": 1,
+        "eval_auroc": 0.6562195739037882,
+        "loss": 0.6644271202638846
+      },
+      {
+        "epoch": 3,
+        "eval_auroc": 0.646404006211722,
+        "loss": 0.5925665676188306
+      },
+      {
+        "epoch": 6,
+        "eval_auroc": 0.6332724956814573,
+        "loss": 0.5418267341292634
+      },
+      {
+        "epoch": 9,
+        "eval_auroc": 0.6113346477988518,
+        "loss": 0.5056607861097168
+      },
+      {
+        "epoch": 12,
+        "eval_auroc": 0.6010804208616147,
+        "loss": 0.4791760606830623
+      },
+      {
+        "epoch": 15,
+        "eval_auroc": 0.5978719617525431,
+        "loss": 0.4607290297138448
+      }
+    ]
+  }
+}
