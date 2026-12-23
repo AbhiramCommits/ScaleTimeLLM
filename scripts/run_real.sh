@@ -6,8 +6,9 @@ PYTHON="${PYTHON:-python}"
 CONFIG="${CONFIG:-configs/real.yaml}"
 GPU="${GPU:-RTX 4090}"
 PRICE="${PRICE:-0.69}"
-# FP16 peak without sparsity, from NVIDIA's Ada architecture whitepaper.
-PEAK_TFLOPS="${PEAK_TFLOPS:-82.6}"
+# FP16 tensor-core peak with FP16 accumulation, no sparsity, from NVIDIA's Ada
+# architecture whitepaper. The same card is rated 82.6 without tensor cores.
+PEAK_TFLOPS="${PEAK_TFLOPS:-330.3}"
 step() { echo "=== $(date -u +%T) $*"; }
 step verifier
 "$PYTHON" -m scaletimellm.cli train-verifier --config "$CONFIG" --train-problems 1500 \
