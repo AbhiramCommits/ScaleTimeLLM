@@ -73,12 +73,31 @@ def aggregate_by_task_strategy_budget(cells: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(["task", "strategy", "budget"]).reset_index(drop=True)
 
 
+def measured_table(measured: dict) -> pd.DataFrame:
+    """Latency, throughput and GPU cost, one row per measured configuration."""
+    columns = [
+        "task",
+        "model",
+        "strategy",
+        "budget",
+        "correct",
+        "problems",
+        "latency_p50_s",
+        "latency_p95_s",
+        "output_tokens_per_s",
+        "problems_per_s",
+        "usd_per_correct",
+        "fraction_of_peak",
+    ]
+    return pd.DataFrame(measured["rows"])[columns]
+
+
 def run_tables(
     cells_path: str | Path = "results/aggregate.csv",
     difficulty_path: str | Path = "results/aggregate_by_difficulty.csv",
     compute_path: str | Path = "results/compute_optimal.json",
     verifier_path: str | Path = "results/verifier_metrics.json",
-    serving_path: str | Path = "results/serving_bench.json",
+    measured_path: str | Path = "results/measured_cost.json",
     multimodal_path: str | Path = "results/multimodal.json",
     output_dir: str | Path = "results/tables",
 ) -> list[str]:
@@ -89,7 +108,7 @@ def run_tables(
     _ = pd.read_csv(difficulty_path)
     compute = json.loads(Path(compute_path).read_text(encoding="utf-8"))
     verifier = json.loads(Path(verifier_path).read_text(encoding="utf-8"))
-    serving = json.loads(Path(serving_path).read_text(encoding="utf-8"))
+    measured = json.loads(Path(measured_path).read_text(encoding="utf-8"))
     multimodal = json.loads(Path(multimodal_path).read_text(encoding="utf-8"))
 
     headline = cells.copy()
@@ -105,9 +124,8 @@ def run_tables(
             "mean_tokens_per_problem",
             "tokens_per_correct",
             "dollars_per_correct",
-            "mean_latency_s",
         ]
-    ].rename(columns={"mean_tokens_per_problem": "mean_tokens", "mean_latency_s": "latency_s"})
+    ].rename(columns={"mean_tokens_per_problem": "mean_tokens"})
     _write(headline, output, "headline_grid")
 
     task_grid = aggregate_by_task_strategy_budget(cells)
@@ -184,24 +202,7 @@ def run_tables(
         )
     _write(pd.DataFrame(verifier_rows), output, "verifier")
 
-    serving_rows = pd.DataFrame(
-        [
-            {
-                "backend": serving.get("backend_used"),
-                "model": serving.get("model"),
-                "strategy": serving.get("strategy"),
-                "budget": serving.get("budget"),
-                "latency_p50_s": serving.get("latency_p50_s"),
-                "latency_p95_s": serving.get("latency_p95_s"),
-                "completion_tokens_per_s": serving.get(
-                    "throughput_completion_tokens_per_s"
-                ),
-                "problems_per_s": serving.get("throughput_problems_per_s"),
-                "peak_rss_mb": serving.get("peak_rss_mb"),
-            }
-        ]
-    )
-    _write(serving_rows, output, "serving")
+    _write(measured_table(measured), output, "measured_cost")
 
     multimodal_rows = pd.DataFrame(
         [

@@ -40,7 +40,8 @@ def build_multimodal_artifact(
     output_path: str | Path = "results/multimodal.json",
 ) -> dict[str, Any]:
     """Compare the text-task winner with chart-QA alternatives."""
-    source_task = "synthetic"
+    tasks = compute_payload["best_strategy_per_task"]
+    source_task = "gsm8k" if "gsm8k" in tasks else "synthetic"
     source_strategy = compute_payload["best_strategy_per_task"][source_task]
     source_budget = int(compute_payload["best_budget_per_task"][source_task])
     chart_best_strategy = compute_payload["best_strategy_per_task"]["chartqa"]

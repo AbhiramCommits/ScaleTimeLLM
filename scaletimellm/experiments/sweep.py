@@ -4,16 +4,19 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import gzip
 import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from scaletimellm.backends.base import LMBackend
-from scaletimellm.config import ExperimentConfig
+from scaletimellm.backends.shared import SharedSamples
+from scaletimellm.config import ExperimentConfig, ModelConfig
 from scaletimellm.experiments.run import (
+    load_problems,
     make_backend,
     make_strategy,
     make_task,
@@ -24,6 +27,10 @@ from scaletimellm.tasks.base import Problem, Task
 from scaletimellm.tasks.difficulty import assign_difficulties
 from scaletimellm.utils.monitoring import maybe_init_wandb
 from scaletimellm.utils.seeding import set_all_seeds
+
+
+# Problems per cell whose full samples and scores stay in the record.
+TRACED_PROBLEMS = 3
 
 
 def _cache_key(config: ExperimentConfig, model: str, task: str, strategy: str, budget: int, seed: int) -> str:
@@ -48,10 +55,10 @@ def _prepare_problem_sets(
     task: Task,
     task_name: str,
     seed: int,
-    backends: dict[str, LMBackend],
+    backends: dict[str, SharedSamples],
 ) -> dict[str, list[Problem]]:
     """Load once and assign cached difficulty buckets for each model."""
-    problems = task.load(config.n_problems, seed=seed)
+    problems = load_problems(config, task, config.n_problems, seed)
     sets = {}
     cache_dir = Path(config.cache_dir) / "difficulty"
     for model in config.resolved_models():
@@ -67,7 +74,7 @@ def _prepare_problem_sets(
             k=config.difficulty_pilot_k,
             seed=seed,
             cache_path=cache_path,
-            max_new_tokens=min(config.max_new_tokens, 96),
+            max_new_tokens=config.max_new_tokens,
             temperature=config.temperature,
         )
         sets[model.name] = copied
@@ -103,8 +110,7 @@ def run_sweep(
     strategies = config.resolved_strategies()
     seeds = list(config.seeds)
     backends = {
-        model.name: make_backend(config, model, seed=0)
-        for model in models
+        model.name: SharedSamples(make_backend(config, model, seed=0)) for model in models
     }
     task_objects = {name: make_task(config, name) for name in tasks}
     problem_sets: dict[tuple[str, str, int], list[Problem]] = {}
@@ -146,16 +152,17 @@ def run_sweep(
             for seed in seeds:
                 set_all_seeds(seed)
                 problems = problem_sets[(task_name, model.name, seed)]
+                primed = False
                 for strategy_name in strategies:
                     budgets = [1] if strategy_name == "greedy" else config.budgets
                     for budget in budgets:
                         key = _cache_key(
                             config, model.name, task_name, strategy_name, budget, seed
                         )
-                        cache_path = cache_dir / f"{key}.jsonl"
+                        cache_path = cache_dir / f"{key}.jsonl.gz"
                         records: list[dict[str, Any]] = []
                         if resume and cache_path.exists():
-                            with cache_path.open("r", encoding="utf-8") as handle:
+                            with gzip.open(cache_path, "rt", encoding="utf-8") as handle:
                                 records = [json.loads(line) for line in handle if line.strip()]
                             if len(records) != len(problems):
                                 records = []
@@ -163,8 +170,26 @@ def run_sweep(
                                 cached_cells += 1
                         if not records:
                             backend = backends[model.name]
-                            backend.reset_cost()
-                            for problem in problems:
+                            if not primed:
+                                backend.prime(
+                                    [task.prompt(problem) for problem in problems],
+                                    max(config.budgets),
+                                    config.temperature,
+                                    config.max_new_tokens,
+                                    seed,
+                                )
+                                primed = True
+
+                            def solve(
+                                problem: Problem,
+                                *,
+                                backend: SharedSamples = backend,
+                                task: Task = task,
+                                model: ModelConfig = model,
+                                strategy_name: str = strategy_name,
+                                budget: int = budget,
+                                seed: int = seed,
+                            ) -> dict[str, Any]:
                                 strategy = make_strategy(
                                     config,
                                     strategy_name,
@@ -175,21 +200,31 @@ def run_sweep(
                                 result = strategy.solve(
                                     problem, backend, task, budget=budget, seed=seed
                                 )
-                                records.append(
-                                    record_payload(
-                                        config=config,
-                                        model=model,
-                                        backend=backend,
-                                        task=task,
-                                        problem=problem,
-                                        strategy_name=strategy_name,
-                                        budget=budget,
-                                        seed=seed,
-                                        result=result,
-                                    )
+                                record = record_payload(
+                                    config=config,
+                                    model=model,
+                                    backend=backend,
+                                    task=task,
+                                    problem=problem,
+                                    strategy_name=strategy_name,
+                                    budget=budget,
+                                    seed=seed,
+                                    result=result,
                                 )
+                                # Samples come from a shared pool, so this is not a latency.
+                                # `scaletimellm measure` times each strategy on its own.
+                                record["wall_time_s"] = None
+                                return record
+
+                            with ThreadPoolExecutor(config.backend.concurrency) as pool:
+                                records = list(pool.map(solve, problems))
+                            # Sample texts are the same for every sampling strategy and are
+                            # stored once below. Keep a few full traces per cell to read.
+                            for index, record in enumerate(records):
+                                if seed != seeds[0] or index >= TRACED_PROBLEMS:
+                                    record["trace"] = []
                             tmp_path = cache_path.with_suffix(".tmp")
-                            with tmp_path.open("w", encoding="utf-8") as handle:
+                            with gzip.open(tmp_path, "wt", encoding="utf-8") as handle:
                                 for record in records:
                                     handle.write(json.dumps(record, sort_keys=True) + "\n")
                             tmp_path.replace(cache_path)
@@ -211,6 +246,16 @@ def run_sweep(
                             f"acc={cells[-1]['accuracy']:.3f}",
                             file=sys.stderr,
                         )
+    samples_dir = output_dir / "raw" / "samples"
+    samples_dir.mkdir(parents=True, exist_ok=True)
+    for name, backend in backends.items():
+        # Resumed runs that drew nothing keep the samples already on disk.
+        if backend.pools:
+            path = samples_dir / f"{name.replace('/', '_')}.jsonl.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                for (prompt, _, _, seed), pool in backend.pools.items():
+                    row = {"seed": seed, "prompt": prompt, "samples": [g.text for g in pool]}
+                    handle.write(json.dumps(row) + "\n")
     summary = {
         "experiment": config.name,
         "backend": config.backend.name,
@@ -225,7 +270,7 @@ def run_sweep(
         "cached_cells": cached_cells,
         "wall_time_s": time.perf_counter() - started,
         "raw_dir": str(raw_dir),
-        "raw_jsonl_files": len(list(raw_dir.glob("*.jsonl"))),
+        "raw_jsonl_files": len(list(raw_dir.glob("*.jsonl.gz"))),
         "cell_summaries": cells,
     }
     (output_dir / "sweep_run.json").write_text(

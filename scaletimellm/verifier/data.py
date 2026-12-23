@@ -9,7 +9,7 @@ from typing import Any
 
 from scaletimellm.backends.base import LMBackend
 from scaletimellm.config import ExperimentConfig
-from scaletimellm.experiments.run import make_backend, make_task
+from scaletimellm.experiments.run import load_problems, make_backend, make_task
 from scaletimellm.tasks.base import Problem, Task
 from scaletimellm.utils.seeding import set_all_seeds
 
@@ -56,8 +56,15 @@ def generate_verifier_data(
         os.environ["SCALETIMELLM_OFFLINE"] = "1"
     set_all_seeds(seed)
     backend = backend or make_backend(config, config.model, seed=seed)
-    task = task or make_task(config, task_name)
-    problems = task.load(n_train_problems + n_eval_problems, seed=seed)
+    task = task or make_task(config, task_name, split="train")
+    problems = load_problems(config, task, n_train_problems + n_eval_problems, seed)
+    samples = backend.generate(
+        [task.prompt(problem) for problem in problems],
+        n=k,
+        temperature=config.temperature,
+        max_new_tokens=config.max_new_tokens,
+        seed=seed,
+    )
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
     train_path = destination / "train.jsonl"
@@ -67,15 +74,10 @@ def generate_verifier_data(
     with train_path.open("w", encoding="utf-8") as train_handle, eval_path.open(
         "w", encoding="utf-8"
     ) as eval_handle:
-        for problem_index, problem in enumerate(problems):
+        for problem_index, (problem, generations) in enumerate(
+            zip(problems, samples, strict=True)
+        ):
             split = "train" if problem_index < n_train_problems else "eval"
-            generations = backend.generate(
-                [task.prompt(problem)],
-                n=k,
-                temperature=config.temperature,
-                max_new_tokens=config.max_new_tokens,
-                seed=seed,
-            )[0]
             for generation in generations:
                 answer = task.extract(generation.text)
                 label = int(task.grade(problem, answer))

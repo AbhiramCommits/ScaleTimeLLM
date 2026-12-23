@@ -100,7 +100,7 @@ class HumanEvalTask(Task):
             try:
                 from datasets import load_dataset
 
-                dataset = load_dataset("openai_humaneval", split="test")
+                dataset = load_dataset("openai/openai_humaneval", split="test")
                 order = list(range(len(dataset)))
                 random.Random(seed).shuffle(order)
                 problems: list[Problem] = []
@@ -122,7 +122,8 @@ class HumanEvalTask(Task):
                                 "task": self.name,
                                 "entry_point": entry_point,
                                 "prompt_code": str(row["prompt"]),
-                                "test": str(row["test"]),
+                                # HumanEval's tests define check() but do not call it.
+                                "test": f"{row['test']}\n\ncheck({entry_point})\n",
                             },
                             prompt_override=prompt,
                         )
@@ -183,8 +184,13 @@ class HumanEvalTask(Task):
         prompt_code = str(problem.metadata.get("prompt_code", ""))
         entry_point = str(problem.metadata.get("entry_point", ""))
         code = answer
-        if prompt_code and f"def {entry_point}" not in code:
+        definition = f"def {entry_point}"
+        if prompt_code and definition not in code:
             code = prompt_code + "\n" + code
+        elif definition in prompt_code:
+            # Chat models often repeat only the function. Restore the imports and
+            # helpers that the prompt defines above it.
+            code = prompt_code[: prompt_code.index(definition)] + "\n" + code
         test_code = str(problem.metadata.get("test", ""))
         if not test_code:
             return False

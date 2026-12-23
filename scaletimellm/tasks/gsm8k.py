@@ -29,6 +29,9 @@ class GSM8KTask(Task):
     name = "gsm8k"
     modality = "text"
 
+    def __init__(self, split: str = "test") -> None:
+        self.split = split
+
     def load(self, n_problems: int, seed: int) -> list[Problem]:
         """Load GSM8K, falling back to deterministic synthetic arithmetic."""
         problems: list[Problem] = []
@@ -36,7 +39,7 @@ class GSM8KTask(Task):
             try:
                 from datasets import load_dataset
 
-                dataset = load_dataset("openai/gsm8k", "main", split="test")
+                dataset = load_dataset("openai/gsm8k", "main", split=self.split)
                 order = list(range(len(dataset)))
                 import random
 
@@ -53,7 +56,7 @@ class GSM8KTask(Task):
                     )
                     problems.append(
                         Problem(
-                            id=f"gsm8k-{int(index):05d}",
+                            id=f"gsm8k-{self.split}-{int(index):05d}",
                             text=str(row["question"]),
                             gold=gold,
                             metadata={"source": "gsm8k", "task": self.name},

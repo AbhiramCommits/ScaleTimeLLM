@@ -21,7 +21,15 @@ STRATEGY_COLORS = {
     "best_of_n_oracle": "#8c564b",
     "best_of_n_length": "#7f7f7f",
 }
-MARKERS = {"mock-qwen2.5-0.5b": "o", "mock-qwen2.5-1.5b": "s"}
+
+
+def _is_small(model: str) -> bool:
+    return "0.5b" in model.lower()
+
+
+def _source_label(cells: pd.DataFrame) -> str:
+    return "simulated models" if bool(cells["synthetic"].iloc[0]) else "measured on Qwen2.5"
+
 
 
 def _save(fig: plt.Figure, path: Path) -> None:
@@ -43,13 +51,13 @@ def _plot_accuracy_vs_flops(cells: pd.DataFrame, output: Path) -> None:
             axis.plot(
                 ordered["mean_flops"],
                 ordered["accuracy"],
-                marker=MARKERS.get(model, "o"),
+                marker="o" if _is_small(model) else "s",
                 markersize=3.5,
                 linewidth=1.2,
                 color=STRATEGY_COLORS.get(strategy, "black"),
-                linestyle="-" if "0.5b" in model else "--",
+                linestyle="-" if _is_small(model) else "--",
                 alpha=0.9,
-                label=f"{strategy} ({'0.5B' if '0.5b' in model else '1.5B'})",
+                label=f"{strategy} ({'0.5B' if _is_small(model) else '1.5B'})",
             )
         axis.set_xscale("log")
         axis.set_title(task)
@@ -70,7 +78,7 @@ def _plot_accuracy_vs_flops(cells: pd.DataFrame, output: Path) -> None:
             frameon=False,
             bbox_to_anchor=(0.5, -0.16),
         )
-    fig.suptitle("Accuracy vs. estimated inference FLOPs (synthetic/mock backend)")
+    fig.suptitle(f"Accuracy vs. estimated inference FLOPs ({_source_label(cells)})")
     _save(fig, output / "accuracy_vs_flops.png")
 
 
@@ -83,7 +91,7 @@ def _plot_budget_by_difficulty(
         axes = [axes]
     for axis, task in zip(axes, tasks, strict=True):
         strategy = compute_payload["best_strategy_per_task"].get(task, "self_consistency")
-        small_model = str(cells["model"].iloc[0])
+        small_model = min(cells["model"].unique(), key=lambda name: not _is_small(name))
         subset = cells[
             (cells["task"] == task)
             & (cells["strategy"] == strategy)
@@ -107,7 +115,7 @@ def _plot_budget_by_difficulty(
         axis.set_ylim(-0.02, 1.03)
         axis.legend(fontsize=7, title="pilot difficulty")
     axes[0].set_ylabel("accuracy")
-    fig.suptitle("Accuracy vs. sampling budget by difficulty bucket (0.5B mock model)")
+    fig.suptitle(f"Accuracy vs. sampling budget by difficulty bucket (0.5B, {_source_label(cells)})")
     _save(fig, output / "accuracy_vs_budget_difficulty.png")
 
 
@@ -124,7 +132,7 @@ def _plot_pareto(cells: pd.DataFrame, output: Path) -> None:
                 group["accuracy"],
                 s=14,
                 alpha=0.45,
-                marker=MARKERS.get(model, "o"),
+                marker="o" if _is_small(model) else "s",
                 label=model,
             )
         # Cost Pareto frontier: accuracy non-decreasing as cost increases.

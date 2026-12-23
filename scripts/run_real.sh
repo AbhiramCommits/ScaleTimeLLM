@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Verifier training, sweep and cost measurement on real models, on one GPU.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PYTHON="${PYTHON:-python}"
+CONFIG="${CONFIG:-configs/real.yaml}"
+GPU="${GPU:-RTX 4090}"
+PRICE="${PRICE:-0.69}"
+# FP16 peak without sparsity, from NVIDIA's Ada architecture whitepaper.
+PEAK_TFLOPS="${PEAK_TFLOPS:-82.6}"
+step() { echo "=== $(date -u +%T) $*"; }
+step verifier
+"$PYTHON" -m scaletimellm.cli train-verifier --config "$CONFIG" --train-problems 1500 \
+  --eval-problems 300 --k 8 --epochs 15 --artifact-dir artifacts/verifier_real
+step sweep
+"$PYTHON" -m scaletimellm.cli sweep --config "$CONFIG"
+step measure
+"$PYTHON" -m scaletimellm.cli measure --config "$CONFIG" --gpu "$GPU" \
+  --gpu-price-per-hour "$PRICE" --gpu-peak-tflops "$PEAK_TFLOPS"
+step done

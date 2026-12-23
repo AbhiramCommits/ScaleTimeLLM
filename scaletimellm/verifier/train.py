@@ -283,6 +283,7 @@ def train_verifiers(
             k=k,
             seed=seed,
             output_dir=data_dir,
+            task_name=config.task,
         )
     train_rows = load_rows(data_dir / "train.jsonl")
     eval_rows = load_rows(data_dir / "eval.jsonl")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 from collections.abc import Iterable
 from pathlib import Path
@@ -14,6 +15,10 @@ DEFAULT_RAW_DIR = Path("results/raw/sweep")
 DEFAULT_RESULTS_DIR = Path("results")
 
 
+def _record_files(directory: Path) -> list[Path]:
+    return sorted([*directory.rglob("*.jsonl"), *directory.rglob("*.jsonl.gz")])
+
+
 def load_records(paths: Iterable[str | Path] | str | Path | None = None) -> pd.DataFrame:
     """Load raw JSONL records from one file, a directory, or a glob."""
     if paths is None:
@@ -21,19 +26,20 @@ def load_records(paths: Iterable[str | Path] | str | Path | None = None) -> pd.D
     if isinstance(paths, (str, Path)):
         root = Path(paths)
         if root.is_dir():
-            files = sorted(root.rglob("*.jsonl"))
+            files = _record_files(root)
         else:
             files = [root]
     else:
         files = []
         for value in paths:
             candidate = Path(value)
-            files.extend(sorted(candidate.rglob("*.jsonl")) if candidate.is_dir() else [candidate])
+            files.extend(_record_files(candidate) if candidate.is_dir() else [candidate])
     rows: list[dict[str, Any]] = []
     for file in files:
         if not file.exists():
             continue
-        with file.open("r", encoding="utf-8") as handle:
+        opener = gzip.open if file.suffix == ".gz" else open
+        with opener(file, "rt", encoding="utf-8") as handle:
             for line in handle:
                 line = line.strip()
                 if line:

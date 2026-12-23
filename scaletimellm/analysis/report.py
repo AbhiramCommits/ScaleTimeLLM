@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import json
-import platform
 import subprocess
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -17,10 +15,12 @@ from scaletimellm.analysis.aggregate import run_aggregation
 from scaletimellm.analysis.compute_optimal import run_compute_optimal
 from scaletimellm.analysis.multimodal import build_multimodal_artifact
 from scaletimellm.analysis.plots import run_plots
+from scaletimellm.analysis.significance import strategy_significance
 from scaletimellm.analysis.tables import (
     _ci,
     _markdown,
     aggregate_by_task_strategy_budget,
+    measured_table,
     run_tables,
 )
 
@@ -96,7 +96,7 @@ def write_report(
         difficulty_path=results / "aggregate_by_difficulty.csv",
         compute_path=results / "compute_optimal.json",
         verifier_path=results / "verifier_metrics.json",
-        serving_path=results / "serving_bench.json",
+        measured_path=results / "measured_cost.json",
         multimodal_path=results / "multimodal.json",
         output_dir=results / "tables",
     )
@@ -107,11 +107,10 @@ def write_report(
         output_dir=results / "figures",
     )
     verifier = json.loads((results / "verifier_metrics.json").read_text(encoding="utf-8"))
-    serving = json.loads((results / "serving_bench.json").read_text(encoding="utf-8"))
-    test_report = (
-        json.loads((results / "test_report.json").read_text(encoding="utf-8"))
-        if (results / "test_report.json").exists()
-        else None
+    measured = json.loads((results / "measured_cost.json").read_text(encoding="utf-8"))
+    significance = strategy_significance(frame)
+    (results / "significance.json").write_text(
+        json.dumps(_json_safe(significance), indent=1) + "\n", encoding="utf-8"
     )
     environment = (
         json.loads((results / "environment.json").read_text(encoding="utf-8"))
@@ -177,13 +176,8 @@ def write_report(
             "bootstrap_resamples": n_boot,
             "price_input_per_million_usd": 0.15,
             "price_output_per_million_usd": 0.60,
-            "hardware": serving.get("hardware"),
-            "platform": platform.platform(),
-            "python": sys.version.split()[0],
-            "torch": serving.get("software", {}).get("torch"),
-            "serving_backend": serving.get("backend_used"),
-            "serving_model": serving.get("model"),
-            "wandb_enabled": False,
+            "gpu": measured["gpu"],
+            "gpu_price_per_hour": measured["gpu_price_per_hour"],
         },
         "best_per_task": _best_per_task(cells),
         "task_strategy_budget": task_grid.to_dict(orient="records"),
@@ -193,9 +187,9 @@ def write_report(
         "slopes": compute["slopes"],
         "verifier": verifier,
         "verifier_headroom_at_n8": headroom,
-        "serving": serving,
+        "measured_cost": measured,
+        "significance": significance,
         "multimodal": multimodal,
-        "tests": test_report,
         "environment": environment,
         "cost_per_correct": [
             {
@@ -231,7 +225,6 @@ def _render_report(summary: dict[str, Any]) -> str:
     difficulty = pd.DataFrame(summary["compute_optimal_by_difficulty"])
     equal = pd.DataFrame(summary["equal_flops"])
     verifier = summary["verifier"]
-    serving = summary["serving"]
     multimodal = summary["multimodal"]
 
     if not best.empty:
@@ -288,20 +281,25 @@ def _render_report(summary: dict[str, Any]) -> str:
                 "oracle_minus_learned",
             ]
         ]
-    serving_rows = pd.DataFrame(
-        [
-            {
-                "backend": serving.get("backend_used"),
-                "model": serving.get("model"),
-                "strategy": serving.get("strategy"),
-                "budget": serving.get("budget"),
-                "p50_s": serving.get("latency_p50_s"),
-                "p95_s": serving.get("latency_p95_s"),
-                "tokens_s": serving.get("throughput_completion_tokens_per_s"),
-                "problems_s": serving.get("throughput_problems_per_s"),
-            }
+    significance = pd.DataFrame(summary["significance"])
+    if not significance.empty:
+        significance["difference"] = significance.apply(
+            lambda r: f"{r['delta']:+.3f} [{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]", axis=1
+        )
+        significance = significance[
+            [
+                "task",
+                "model",
+                "strategy",
+                "budget",
+                "reference",
+                "difference",
+                "p_holm",
+                "significant",
+                "detectable_delta",
+                "n_problems",
+            ]
         ]
-    )
     multimodal_rows = pd.DataFrame(
         [
             {"metric": key, "value": multimodal.get(key)}
@@ -322,8 +320,11 @@ def _render_report(summary: dict[str, Any]) -> str:
         "# ScaleTimeLLM — measured results report",
         "",
         "This file is generated by `python -m scaletimellm.cli report` from raw JSONL records. "
-        "All sweep numbers come from the **mock/synthetic backend** unless explicitly labelled "
-        "as HF serving measurements.",
+        + (
+            "The models are simulated (MockLM), so these numbers only test the pipeline."
+            if provenance["sweep_synthetic"]
+            else "Accuracies come from real model completions."
+        ),
         "",
         "## Provenance",
         "",
@@ -334,10 +335,9 @@ def _render_report(summary: dict[str, Any]) -> str:
         f"problem-seed evaluations per cell: {provenance['problem_seed_evaluations_per_cell']}; "
         f"cells: {provenance['n_cells']}; records: {provenance['n_records']}",
         f"- bootstrap resamples: {provenance['bootstrap_resamples']}",
-        f"- price constants: ${provenance['price_input_per_million_usd']}/M input, ${provenance['price_output_per_million_usd']}/M output",
-        f"- serving backend: `{provenance['serving_backend']}` with `{provenance['serving_model']}`",
-        f"- hardware: {provenance['platform']}; Python {provenance['python']}; torch {provenance['torch']}",
-        "- W&B: disabled",
+        f"- token prices (assumed): ${provenance['price_input_per_million_usd']}/M input, "
+        f"${provenance['price_output_per_million_usd']}/M output",
+        f"- GPU for latency and cost: {provenance['gpu']} at ${provenance['gpu_price_per_hour']}/hour",
         "",
         "## Headline best configuration per task",
         "",
@@ -359,9 +359,20 @@ def _render_report(summary: dict[str, Any]) -> str:
         "",
         _markdown(headroom_rows),
         "",
-        "## Serving benchmark",
+        "## Strategy differences",
         "",
-        _markdown(serving_rows),
+        "Paired by problem. Intervals are 95% bootstrap intervals; p-values are Holm-adjusted "
+        "within each model, task and reference. `detectable_delta` is the difference this many "
+        "problems would detect 80% of the time at an unadjusted 5% level.",
+        "",
+        _markdown(significance),
+        "",
+        "## Measured latency, throughput and GPU cost",
+        "",
+        f"Latency is for one problem at a time; throughput and cost are for "
+        f"{summary['measured_cost']['concurrency']} concurrent problems.",
+        "",
+        _markdown(measured_table(summary["measured_cost"])),
         "",
         "## Multimodal transfer",
         "",
@@ -378,9 +389,7 @@ def _render_report(summary: dict[str, Any]) -> str:
         "",
         "```bash",
         "pip install -e .",
-        "bash scripts/train_verifier.sh",
-        "python -m scaletimellm.cli sweep --config configs/full.yaml",
-        "python -m scaletimellm.cli bench-serve --config configs/serving.yaml",
+        "bash scripts/run_real.sh  # needs a GPU",
         "python -m scaletimellm.cli report",
         "```",
         "",
