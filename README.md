@@ -131,9 +131,16 @@ python -m scaletimellm.cli report
 
 ## What I learned
 
-- TODO
-- TODO
-- TODO
+- **A bigger model beat more samples.** At about the same compute, one greedy answer from the 1.5B model beat the best 0.5B
+  sampling strategy on all three tasks.
+- **A simulated result can hide the real one.** My mock sweep showed ties between the two models. The real models did not tie.
+- **Finding the right answer is harder than producing it.** On GSM8K, the 1.5B model had a correct answer among 16 samples 95.5% of
+  the time, but the best strategy reached only 82.4%.
+- **What works for math doesn't transfer.** Voting helped on GSM8K, and nothing beat greedy decoding on code.
+- **I have to check my data splits.** A dropped argument meant the verifier was being trained on test problems. I fixed it and
+  trained it again on the training split.
+- **FLOPs don't predict time.** The runs reached only 1% to 29% of the GPU's peak rate, because decoding is limited by memory
+  bandwidth and batch size.
 
 ## License
 
