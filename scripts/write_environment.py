@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Record the exact runtime environment used for the committed artifacts."""
+"""Record the Python environment. It overwrites results/environment.json, which describes the GPU run."""
 
 from __future__ import annotations
 
@@ -49,9 +49,6 @@ def main() -> None:
             "hf": version("transformers") is not None and version("torch") is not None,
             "vllm": version("vllm") is not None,
         },
-        "model_weights_used_for_full_sweep": False,
-        "hf_serving_model": "Qwen/Qwen2.5-0.5B-Instruct",
-        "hf_serving_device": "mps",
         "wandb_default": "disabled",
     }
     path = ROOT / "results" / "environment.json"
