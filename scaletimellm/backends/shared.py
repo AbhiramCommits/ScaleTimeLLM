@@ -42,14 +42,12 @@ class SharedSamples(LMBackend):
     ) -> list[list[Generation]]:
         """Read primed samples, or generate when the pool is missing or too small."""
         seed = self.seed if seed is None else int(seed)
-        output = []
-        for prompt in prompts:
-            pool = self.pools.get((prompt, temperature, max_new_tokens, seed), [])
-            if len(pool) >= n:
-                output.append(pool[:n])
-            else:
-                output += self.inner.generate([prompt], n, temperature, max_new_tokens, seed)
-        return output
+        pools = [self.pools.get((p, temperature, max_new_tokens, seed), []) for p in prompts]
+        missing = [prompt for prompt, pool in zip(prompts, pools, strict=True) if len(pool) < n]
+        drawn = iter(
+            self.inner.generate(missing, n, temperature, max_new_tokens, seed) if missing else []
+        )
+        return [pool[:n] if len(pool) >= n else next(drawn) for pool in pools]
 
     def info(self) -> dict[str, Any]:
         """Metadata of the wrapped backend."""

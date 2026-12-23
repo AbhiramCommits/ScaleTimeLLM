@@ -122,3 +122,22 @@ def test_real_data_requirement_rejects_the_fallback(monkeypatch: pytest.MonkeyPa
     config = ExperimentConfig(require_real_data=True)
     with pytest.raises(RuntimeError, match="fell back"):
         load_problems(config, make_task(config, "gsm8k"), 2, seed=0)
+
+
+def test_unprimed_prompts_are_sent_to_the_backend_as_one_batch():
+    from scaletimellm.backends.base import Generation, LMBackend
+    from scaletimellm.backends.shared import SharedSamples
+
+    class Recorder(LMBackend):
+        name = "recorder"
+        calls: list[list[str]] = []
+
+        def generate(self, prompts, n=1, temperature=0.8, max_new_tokens=128, seed=None):
+            self.calls.append(list(prompts))
+            return [[Generation(f"{p}{i}", 1, 1) for i in range(n)] for p in prompts]
+
+    shared = SharedSamples(Recorder(n_params=1))
+    shared.prime(["b"], 2, 0.8, 16, 0)
+    out = shared.generate(["a", "b", "c"], 2, 0.8, 16, 0)
+    assert [[g.text for g in row] for row in out] == [["a0", "a1"], ["b0", "b1"], ["c0", "c1"]]
+    assert Recorder.calls == [["b"], ["a", "c"]]
