@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import gzip
+import hashlib
 import json
 import os
 import sys
@@ -27,7 +27,6 @@ from scaletimellm.tasks.base import Problem, Task
 from scaletimellm.tasks.difficulty import assign_difficulties
 from scaletimellm.utils.monitoring import maybe_init_wandb
 from scaletimellm.utils.seeding import set_all_seeds
-
 
 # Problems per cell whose full samples and scores stay in the record.
 TRACED_PROBLEMS = 3
