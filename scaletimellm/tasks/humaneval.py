@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import warnings
 from dataclasses import dataclass
 from typing import Any
 
@@ -130,8 +131,8 @@ class HumanEvalTask(Task):
                     )
                 if problems:
                     return problems
-            except Exception:
-                pass
+            except Exception as exc:
+                warnings.warn(f"humaneval: real dataset not loaded: {exc!r}", stacklevel=2)
         return self._synthetic(n_problems, seed)
 
     def _synthetic(self, n_problems: int, seed: int) -> list[Problem]:

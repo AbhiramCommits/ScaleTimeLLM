@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import warnings
 from typing import Any
 
 from scaletimellm.tasks.answers import extract_final_number, numbers_match
@@ -65,7 +66,8 @@ class GSM8KTask(Task):
                     )
                     if len(problems) >= n_problems:
                         return problems
-            except Exception:
+            except Exception as exc:
+                warnings.warn(f"gsm8k: real dataset not loaded: {exc!r}", stacklevel=2)
                 problems = []
         fallback = SyntheticTask().load(n_problems, seed=seed + 7_919)
         for index, problem in enumerate(fallback):
