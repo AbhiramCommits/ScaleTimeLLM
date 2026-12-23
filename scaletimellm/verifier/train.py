@@ -35,11 +35,12 @@ def _batch_logits(
     model: TinyVerifier, texts: list[str], tokenizer: ByteTokenizer, batch_size: int = 64
 ) -> list[float]:
     scores: list[float] = []
+    device = next(model.parameters()).device
     model.eval()
     with torch.inference_mode():
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]
-            ids = torch.tensor([tokenizer.encode(text) for text in batch], dtype=torch.long)
+            ids = torch.tensor([tokenizer.encode(text) for text in batch], dtype=torch.long, device=device)
             scores.extend(float(value) for value in model(ids).cpu().tolist())
     return scores
 
@@ -62,7 +63,8 @@ def _custom_train_loop(
 ) -> tuple[TinyVerifier, ByteTokenizer, dict[str, Any]]:
     set_all_seeds(seed)
     tokenizer = ByteTokenizer(max_len=192)
-    model = TinyVerifier(max_len=192)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = TinyVerifier(max_len=192).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.01)
     generator = torch.Generator().manual_seed(seed)
     if objective == "outcome":
@@ -89,10 +91,14 @@ def _custom_train_loop(
                 indices = order[start : start + batch_size]
                 batch_texts = [texts[index] for index in indices]
                 ids = torch.tensor(
-                    [tokenizer.encode(text) for text in batch_texts], dtype=torch.long
+                    [tokenizer.encode(text) for text in batch_texts],
+                    dtype=torch.long,
+                    device=device,
                 )
                 logits = model(ids)
-                target = torch.tensor([labels[index] for index in indices], dtype=torch.float32)
+                target = torch.tensor(
+                    [labels[index] for index in indices], dtype=torch.float32, device=device
+                )
                 loss = loss_fn(logits, target)
                 optimizer.zero_grad()
                 loss.backward()
@@ -107,10 +113,14 @@ def _custom_train_loop(
                 chosen_texts = [pairs[index]["chosen"] for index in indices]
                 rejected_texts = [pairs[index]["rejected"] for index in indices]
                 chosen_ids = torch.tensor(
-                    [tokenizer.encode(text) for text in chosen_texts], dtype=torch.long
+                    [tokenizer.encode(text) for text in chosen_texts],
+                    dtype=torch.long,
+                    device=device,
                 )
                 rejected_ids = torch.tensor(
-                    [tokenizer.encode(text) for text in rejected_texts], dtype=torch.long
+                    [tokenizer.encode(text) for text in rejected_texts],
+                    dtype=torch.long,
+                    device=device,
                 )
                 chosen = model(chosen_ids)
                 rejected = model(rejected_ids)
@@ -136,7 +146,7 @@ def _custom_train_loop(
                     key: value.detach().clone() for key, value in model.state_dict().items()
                 }
     model.load_state_dict(best_state)
-    model.eval()
+    model.cpu().eval()
     return model, tokenizer, {"history": history, "best_eval_auroc": best_auroc}
 
 
