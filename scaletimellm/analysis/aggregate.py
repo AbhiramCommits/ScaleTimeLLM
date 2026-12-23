@@ -149,6 +149,22 @@ def aggregate_cells(
     return result.sort_values(group_columns).reset_index(drop=True)
 
 
+def add_pooled_ci(
+    cells: pd.DataFrame, frame: pd.DataFrame, n_boot: int = 2000, seed: int = 0
+) -> pd.DataFrame:
+    """Add the interval of the accuracy averaged over models to every model's row.
+
+    All models answer the same problems, so problems are resampled after averaging
+    each one over models and seeds. Per-model intervals cannot be combined into this.
+    """
+    keys = ["task", "strategy", "budget", "backend"]
+    pooled = aggregate_cells(frame, group_columns=keys, n_boot=n_boot, seed=seed)
+    pooled = pooled[[*keys, "ci_low", "ci_high"]].rename(
+        columns={"ci_low": "pooled_ci_low", "ci_high": "pooled_ci_high"}
+    )
+    return cells.merge(pooled, on=keys, how="left", validate="many_to_one")
+
+
 def run_aggregation(
     raw_dir: str | Path = DEFAULT_RAW_DIR,
     output_dir: str | Path = DEFAULT_RESULTS_DIR,
@@ -159,7 +175,9 @@ def run_aggregation(
     frame = load_records(raw_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    headline = aggregate_cells(frame, n_boot=n_boot, seed=seed)
+    headline = add_pooled_ci(
+        aggregate_cells(frame, n_boot=n_boot, seed=seed), frame, n_boot=n_boot, seed=seed
+    )
     difficulty = aggregate_cells(
         frame,
         group_columns=[

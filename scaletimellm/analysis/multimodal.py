@@ -29,8 +29,8 @@ def _weighted_accuracy(cells: pd.DataFrame) -> tuple[float, float, float]:
         return float("nan"), float("nan"), float("nan")
     weights = cells["n_records"].to_numpy(dtype=float)
     values = cells["accuracy"].to_numpy(dtype=float)
-    return float((weights * values).sum() / weights.sum()), float(cells["ci_low"].min()), float(
-        cells["ci_high"].max()
+    return float((weights * values).sum() / weights.sum()), float(cells["pooled_ci_low"].iloc[0]), float(
+        cells["pooled_ci_high"].iloc[0]
     )
 
 

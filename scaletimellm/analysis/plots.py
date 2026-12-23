@@ -178,8 +178,8 @@ def _plot_verifier_headroom(cells: pd.DataFrame, output: Path) -> None:
             weights = subset["n_records"].to_numpy(dtype=float)
             accuracy = float(np.average(subset["accuracy"], weights=weights))
             values.append(accuracy)
-            lows.append(accuracy - float(subset["ci_low"].min()))
-            highs.append(float(subset["ci_high"].max()) - accuracy)
+            lows.append(accuracy - float(subset["pooled_ci_low"].iloc[0]))
+            highs.append(float(subset["pooled_ci_high"].iloc[0]) - accuracy)
         axis.bar(
             x + (offset - 1) * width,
             values,

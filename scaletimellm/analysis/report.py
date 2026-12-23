@@ -134,8 +134,8 @@ def write_report(
                 "accuracy": float(
                     (subset["accuracy"] * weights).sum() / weights.sum()
                 ),
-                "ci_low": float(subset["ci_low"].min()),
-                "ci_high": float(subset["ci_high"].max()),
+                "ci_low": float(subset["pooled_ci_low"].iloc[0]),
+                "ci_high": float(subset["pooled_ci_high"].iloc[0]),
             }
         if "best_of_n" in by_strategy and "best_of_n_oracle" in by_strategy:
             headroom.append(

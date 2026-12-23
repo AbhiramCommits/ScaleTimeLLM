@@ -54,8 +54,8 @@ def aggregate_by_task_strategy_budget(cells: pd.DataFrame) -> pd.DataFrame:
                 "strategy": strategy,
                 "budget": int(budget),
                 "accuracy": accuracy,
-                "ci_low": float(group["ci_low"].min()),
-                "ci_high": float(group["ci_high"].max()),
+                "ci_low": float(group["pooled_ci_low"].iloc[0]),
+                "ci_high": float(group["pooled_ci_high"].iloc[0]),
                 "mean_flops": float(np.average(group["mean_flops"], weights=weights)),
                 "mean_tokens": float(
                     np.average(group["mean_tokens_per_problem"], weights=weights)
