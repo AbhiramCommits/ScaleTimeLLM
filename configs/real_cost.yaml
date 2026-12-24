@@ -1,0 +1,31 @@
+# The subset of configs/real.yaml that is timed and priced.
+name: real
+backend:
+  name: vllm_server
+  fallback_to_mock: false
+  concurrency: 64
+model: &small
+  name: Qwen/Qwen2.5-0.5B-Instruct
+  n_params: 494032768
+  base_url: http://127.0.0.1:8200
+models:
+  - *small
+  - name: Qwen/Qwen2.5-1.5B-Instruct
+    n_params: 1543714304
+    base_url: http://127.0.0.1:8201
+task: gsm8k
+tasks: [gsm8k, humaneval]
+strategies:
+  [greedy, self_consistency, best_of_n, weighted_vote, step_search, best_of_n_oracle, best_of_n_length]
+budgets: [1, 4, 16]
+seeds: [0, 1, 2]
+max_new_tokens: 400
+temperature: 0.8
+n_problems: 164
+verifier: outcome
+verifier_path: artifacts/verifier_real
+difficulty_pilot_k: 4
+cache_dir: results/cache
+output_dir: results
+sandbox_timeout_s: 5.0
+require_real_data: true

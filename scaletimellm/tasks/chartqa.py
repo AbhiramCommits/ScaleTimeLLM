@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import re
+import warnings
 from typing import Any
 
 from scaletimellm.tasks.answers import extract_last_line, relaxed_string_match
@@ -67,8 +68,8 @@ class ChartQATask(Task):
                     )
                 if problems:
                     return problems
-            except Exception:
-                pass
+            except Exception as exc:
+                warnings.warn(f"chartqa: real dataset not loaded: {exc!r}", stacklevel=2)
         return self._synthetic(n_problems, seed)
 
     def _synthetic(self, n_problems: int, seed: int) -> list[Problem]:

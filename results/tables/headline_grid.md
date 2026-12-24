@@ -1,224 +1,188 @@
-| task | model | strategy | budget | accuracy_ci | mean_flops | mean_tokens | tokens_per_correct | dollars_per_correct | latency_s |
-|---|---|---|---|---|---|---|---|---|---|
-| chartqa | mock-qwen2.5-0.5b | best_of_n | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 0.0007002 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n | 2 | 0.521 [0.375, 0.646] | 1.309e+11 | 132.5 | 254.4 | 5.717e-05 | 0.001071 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n | 3 | 0.396 [0.270, 0.521] | 1.964e+11 | 198.8 | 502.1 | 0.0001128 | 0.001451 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n | 4 | 0.312 [0.188, 0.438] | 2.618e+11 | 265 | 848 | 0.0001906 | 0.001998 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n | 8 | 0.250 [0.125, 0.375] | 5.237e+11 | 530 | 2120 | 0.0004764 | 0.003899 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n | 16 | 0.208 [0.104, 0.313] | 1.047e+12 | 1060 | 5088 | 0.001143 | 0.006891 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_length | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 3.163e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_length | 2 | 0.438 [0.292, 0.583] | 1.309e+11 | 132.5 | 302.9 | 6.806e-05 | 4.18e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_length | 3 | 0.438 [0.292, 0.583] | 1.964e+11 | 198.8 | 454.3 | 0.0001021 | 6.527e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_length | 4 | 0.438 [0.292, 0.583] | 2.618e+11 | 265 | 605.7 | 0.0001361 | 7.217e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_length | 8 | 0.438 [0.292, 0.583] | 5.237e+11 | 530 | 1211 | 0.0002722 | 0.0001323 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_length | 16 | 0.438 [0.292, 0.583] | 1.047e+12 | 1060 | 2423 | 0.0005445 | 0.0002566 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_oracle | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 2.994e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_oracle | 2 | 0.729 [0.604, 0.854] | 1.309e+11 | 132.5 | 181.7 | 4.083e-05 | 4.419e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_oracle | 3 | 0.833 [0.729, 0.938] | 1.964e+11 | 198.8 | 238.5 | 5.359e-05 | 6.15e-05 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_oracle | 4 | 0.896 [0.812, 0.979] | 2.618e+11 | 265 | 295.8 | 6.647e-05 | 0.0001078 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_oracle | 8 | 1.000 [1.000, 1.000] | 5.237e+11 | 530 | 530 | 0.0001191 | 0.000145 |
-| chartqa | mock-qwen2.5-0.5b | best_of_n_oracle | 16 | 1.000 [1.000, 1.000] | 1.047e+12 | 1060 | 1060 | 0.0002382 | 0.0002882 |
-| chartqa | mock-qwen2.5-0.5b | greedy | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 3.086e-05 |
-| chartqa | mock-qwen2.5-0.5b | self_consistency | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 2.802e-05 |
-| chartqa | mock-qwen2.5-0.5b | self_consistency | 2 | 0.438 [0.292, 0.583] | 1.309e+11 | 132.5 | 302.9 | 6.806e-05 | 4.909e-05 |
-| chartqa | mock-qwen2.5-0.5b | self_consistency | 3 | 0.542 [0.395, 0.688] | 1.964e+11 | 198.8 | 366.9 | 8.245e-05 | 5.819e-05 |
-| chartqa | mock-qwen2.5-0.5b | self_consistency | 4 | 0.583 [0.438, 0.729] | 2.618e+11 | 265 | 454.3 | 0.0001021 | 9.701e-05 |
-| chartqa | mock-qwen2.5-0.5b | self_consistency | 8 | 0.667 [0.521, 0.792] | 5.237e+11 | 530 | 795 | 0.0001787 | 0.0001347 |
-| chartqa | mock-qwen2.5-0.5b | self_consistency | 16 | 0.771 [0.646, 0.875] | 1.047e+12 | 1060 | 1375 | 0.000309 | 0.0002623 |
-| chartqa | mock-qwen2.5-0.5b | step_search | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 0.0006382 |
-| chartqa | mock-qwen2.5-0.5b | step_search | 2 | 0.438 [0.292, 0.583] | 1.566e+11 | 158.5 | 362.3 | 7.697e-05 | 0.001137 |
-| chartqa | mock-qwen2.5-0.5b | step_search | 3 | 0.396 [0.250, 0.542] | 2.478e+11 | 250.8 | 633.5 | 0.0001325 | 0.001703 |
-| chartqa | mock-qwen2.5-0.5b | step_search | 4 | 0.396 [0.250, 0.542] | 2.478e+11 | 250.8 | 633.5 | 0.0001325 | 0.001708 |
-| chartqa | mock-qwen2.5-0.5b | step_search | 8 | 0.375 [0.250, 0.521] | 4.955e+11 | 501.5 | 1337 | 0.0002798 | 0.003132 |
-| chartqa | mock-qwen2.5-0.5b | step_search | 16 | 0.312 [0.188, 0.438] | 8.601e+11 | 870.5 | 2786 | 0.0005762 | 0.005208 |
-| chartqa | mock-qwen2.5-0.5b | weighted_vote | 1 | 0.438 [0.292, 0.583] | 6.546e+10 | 66.25 | 151.4 | 3.403e-05 | 0.0005486 |
-| chartqa | mock-qwen2.5-0.5b | weighted_vote | 2 | 0.521 [0.375, 0.646] | 1.309e+11 | 132.5 | 254.4 | 5.717e-05 | 0.0008685 |
-| chartqa | mock-qwen2.5-0.5b | weighted_vote | 3 | 0.479 [0.333, 0.604] | 1.964e+11 | 198.8 | 414.8 | 9.321e-05 | 0.001178 |
-| chartqa | mock-qwen2.5-0.5b | weighted_vote | 4 | 0.583 [0.438, 0.729] | 2.618e+11 | 265 | 454.3 | 0.0001021 | 0.001668 |
-| chartqa | mock-qwen2.5-0.5b | weighted_vote | 8 | 0.583 [0.438, 0.729] | 5.237e+11 | 530 | 908.6 | 0.0002042 | 0.003416 |
-| chartqa | mock-qwen2.5-0.5b | weighted_vote | 16 | 0.583 [0.458, 0.708] | 1.047e+12 | 1060 | 1817 | 0.0004083 | 0.006717 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 0.001019 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n | 2 | 0.500 [0.375, 0.625] | 4.081e+11 | 132.5 | 265 | 5.955e-05 | 0.001573 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n | 3 | 0.479 [0.333, 0.605] | 6.122e+11 | 198.8 | 414.8 | 9.321e-05 | 0.002209 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n | 4 | 0.458 [0.312, 0.584] | 8.162e+11 | 265 | 578.2 | 0.0001299 | 0.003293 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n | 8 | 0.292 [0.167, 0.417] | 1.632e+12 | 530 | 1817 | 0.0004083 | 0.006249 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n | 16 | 0.229 [0.125, 0.354] | 3.265e+12 | 1060 | 4625 | 0.001039 | 0.0107 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_length | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 4.88e-05 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_length | 2 | 0.562 [0.417, 0.708] | 4.081e+11 | 132.5 | 235.6 | 5.293e-05 | 8.81e-05 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_length | 3 | 0.562 [0.417, 0.708] | 6.122e+11 | 198.8 | 353.3 | 7.94e-05 | 0.0001089 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_length | 4 | 0.562 [0.417, 0.708] | 8.162e+11 | 265 | 471.1 | 0.0001059 | 0.0001297 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_length | 8 | 0.562 [0.417, 0.708] | 1.632e+12 | 530 | 942.2 | 0.0002117 | 0.0002474 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_length | 16 | 0.562 [0.417, 0.708] | 3.265e+12 | 1060 | 1884 | 0.0004235 | 0.0004766 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_oracle | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 4.859e-05 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_oracle | 2 | 0.854 [0.750, 0.938] | 4.081e+11 | 132.5 | 155.1 | 3.486e-05 | 8.676e-05 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_oracle | 3 | 0.958 [0.896, 1.000] | 6.122e+11 | 198.8 | 207.4 | 4.66e-05 | 0.0001046 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_oracle | 4 | 1.000 [1.000, 1.000] | 8.162e+11 | 265 | 265 | 5.955e-05 | 0.0001379 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_oracle | 8 | 1.000 [1.000, 1.000] | 1.632e+12 | 530 | 530 | 0.0001191 | 0.000248 |
-| chartqa | mock-qwen2.5-1.5b | best_of_n_oracle | 16 | 1.000 [1.000, 1.000] | 3.265e+12 | 1060 | 1060 | 0.0002382 | 0.0005117 |
-| chartqa | mock-qwen2.5-1.5b | greedy | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 3.992e-05 |
-| chartqa | mock-qwen2.5-1.5b | self_consistency | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 4.373e-05 |
-| chartqa | mock-qwen2.5-1.5b | self_consistency | 2 | 0.562 [0.417, 0.708] | 4.081e+11 | 132.5 | 235.6 | 5.293e-05 | 7.094e-05 |
-| chartqa | mock-qwen2.5-1.5b | self_consistency | 3 | 0.729 [0.604, 0.854] | 6.122e+11 | 198.8 | 272.6 | 6.125e-05 | 9.225e-05 |
-| chartqa | mock-qwen2.5-1.5b | self_consistency | 4 | 0.771 [0.646, 0.875] | 8.162e+11 | 265 | 343.8 | 7.725e-05 | 0.0001194 |
-| chartqa | mock-qwen2.5-1.5b | self_consistency | 8 | 0.938 [0.854, 1.000] | 1.632e+12 | 530 | 565.3 | 0.000127 | 0.000208 |
-| chartqa | mock-qwen2.5-1.5b | self_consistency | 16 | 0.938 [0.854, 1.000] | 3.265e+12 | 1060 | 1131 | 0.0002541 | 0.0004064 |
-| chartqa | mock-qwen2.5-1.5b | step_search | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 0.0009787 |
-| chartqa | mock-qwen2.5-1.5b | step_search | 2 | 0.583 [0.458, 0.729] | 4.882e+11 | 158.5 | 271.7 | 5.773e-05 | 0.002032 |
-| chartqa | mock-qwen2.5-1.5b | step_search | 3 | 0.354 [0.229, 0.500] | 7.723e+11 | 250.8 | 708 | 0.0001481 | 0.002893 |
-| chartqa | mock-qwen2.5-1.5b | step_search | 4 | 0.354 [0.229, 0.500] | 7.723e+11 | 250.8 | 708 | 0.0001481 | 0.002874 |
-| chartqa | mock-qwen2.5-1.5b | step_search | 8 | 0.396 [0.250, 0.521] | 1.545e+12 | 501.5 | 1267 | 0.0002651 | 0.004655 |
-| chartqa | mock-qwen2.5-1.5b | step_search | 16 | 0.354 [0.229, 0.479] | 2.681e+12 | 870.5 | 2458 | 0.0005084 | 0.008328 |
-| chartqa | mock-qwen2.5-1.5b | weighted_vote | 1 | 0.562 [0.417, 0.708] | 2.04e+11 | 66.25 | 117.8 | 2.647e-05 | 0.0008494 |
-| chartqa | mock-qwen2.5-1.5b | weighted_vote | 2 | 0.500 [0.375, 0.625] | 4.081e+11 | 132.5 | 265 | 5.955e-05 | 0.001355 |
-| chartqa | mock-qwen2.5-1.5b | weighted_vote | 3 | 0.708 [0.583, 0.833] | 6.122e+11 | 198.8 | 280.6 | 6.305e-05 | 0.001869 |
-| chartqa | mock-qwen2.5-1.5b | weighted_vote | 4 | 0.667 [0.521, 0.792] | 8.162e+11 | 265 | 397.5 | 8.933e-05 | 0.002586 |
-| chartqa | mock-qwen2.5-1.5b | weighted_vote | 8 | 0.750 [0.625, 0.875] | 1.632e+12 | 530 | 706.7 | 0.0001588 | 0.005153 |
-| chartqa | mock-qwen2.5-1.5b | weighted_vote | 16 | 0.812 [0.688, 0.917] | 3.265e+12 | 1060 | 1305 | 0.0002932 | 0.009981 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.001373 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n | 2 | 0.458 [0.312, 0.604] | 1.215e+11 | 122.9 | 268.2 | 8.685e-05 | 0.00192 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n | 3 | 0.583 [0.438, 0.729] | 1.821e+11 | 184.3 | 316 | 0.0001023 | 0.002242 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n | 4 | 0.646 [0.500, 0.771] | 2.428e+11 | 245.8 | 380.5 | 0.0001232 | 0.002863 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n | 8 | 0.646 [0.500, 0.771] | 4.856e+11 | 491.5 | 761 | 0.0002463 | 0.004406 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n | 16 | 0.646 [0.500, 0.771] | 9.7e+11 | 981.7 | 1520 | 0.0004914 | 0.008139 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_length | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.0001264 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_length | 2 | 0.708 [0.583, 0.833] | 1.215e+11 | 122.9 | 173.6 | 5.62e-05 | 0.0001486 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_length | 3 | 0.833 [0.729, 0.938] | 1.821e+11 | 184.3 | 221.2 | 7.16e-05 | 0.0001885 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_length | 4 | 0.896 [0.792, 0.979] | 2.428e+11 | 245.8 | 274.3 | 8.879e-05 | 0.0001739 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_length | 8 | 1.000 [1.000, 1.000] | 4.856e+11 | 491.5 | 491.5 | 0.000159 | 0.0002357 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_length | 16 | 1.000 [1.000, 1.000] | 9.7e+11 | 981.7 | 981.7 | 0.0003174 | 0.0003512 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_oracle | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.03083 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_oracle | 2 | 0.708 [0.583, 0.833] | 1.215e+11 | 122.9 | 173.6 | 5.62e-05 | 0.05758 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_oracle | 3 | 0.833 [0.729, 0.938] | 1.821e+11 | 184.3 | 221.2 | 7.16e-05 | 0.08521 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_oracle | 4 | 0.896 [0.792, 0.979] | 2.428e+11 | 245.8 | 274.3 | 8.879e-05 | 0.1133 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_oracle | 8 | 1.000 [1.000, 1.000] | 4.856e+11 | 491.5 | 491.5 | 0.000159 | 0.2311 |
-| humaneval | mock-qwen2.5-0.5b | best_of_n_oracle | 16 | 1.000 [1.000, 1.000] | 9.7e+11 | 981.7 | 981.7 | 0.0003174 | 0.4954 |
-| humaneval | mock-qwen2.5-0.5b | greedy | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.0001331 |
-| humaneval | mock-qwen2.5-0.5b | self_consistency | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.0001499 |
-| humaneval | mock-qwen2.5-0.5b | self_consistency | 2 | 0.292 [0.167, 0.417] | 1.215e+11 | 122.9 | 421.5 | 0.0001365 | 0.0001611 |
-| humaneval | mock-qwen2.5-0.5b | self_consistency | 3 | 0.458 [0.312, 0.604] | 1.821e+11 | 184.3 | 402.2 | 0.0001302 | 0.0001689 |
-| humaneval | mock-qwen2.5-0.5b | self_consistency | 4 | 0.292 [0.167, 0.417] | 2.428e+11 | 245.8 | 842.6 | 0.0002727 | 0.0001964 |
-| humaneval | mock-qwen2.5-0.5b | self_consistency | 8 | 0.354 [0.229, 0.479] | 4.856e+11 | 491.5 | 1388 | 0.0004491 | 0.0002519 |
-| humaneval | mock-qwen2.5-0.5b | self_consistency | 16 | 0.396 [0.271, 0.542] | 9.7e+11 | 981.7 | 2480 | 0.0008018 | 0.0003576 |
-| humaneval | mock-qwen2.5-0.5b | step_search | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.001367 |
-| humaneval | mock-qwen2.5-0.5b | step_search | 2 | 0.271 [0.146, 0.396] | 1.583e+11 | 160.2 | 591.6 | 0.0001658 | 0.002021 |
-| humaneval | mock-qwen2.5-0.5b | step_search | 3 | 0.188 [0.083, 0.292] | 2.555e+11 | 258.6 | 1379 | 0.0003724 | 0.002643 |
-| humaneval | mock-qwen2.5-0.5b | step_search | 4 | 0.188 [0.083, 0.292] | 2.555e+11 | 258.6 | 1379 | 0.0003724 | 0.002549 |
-| humaneval | mock-qwen2.5-0.5b | step_search | 8 | 0.292 [0.167, 0.417] | 5.179e+11 | 524.2 | 1797 | 0.0004874 | 0.004141 |
-| humaneval | mock-qwen2.5-0.5b | step_search | 16 | 0.292 [0.167, 0.417] | 9.126e+11 | 923.6 | 3167 | 0.000837 | 0.005655 |
-| humaneval | mock-qwen2.5-0.5b | weighted_vote | 1 | 0.292 [0.167, 0.417] | 6.037e+10 | 61.1 | 209.5 | 6.749e-05 | 0.001391 |
-| humaneval | mock-qwen2.5-0.5b | weighted_vote | 2 | 0.458 [0.312, 0.604] | 1.215e+11 | 122.9 | 268.2 | 8.685e-05 | 0.001918 |
-| humaneval | mock-qwen2.5-0.5b | weighted_vote | 3 | 0.542 [0.396, 0.688] | 1.821e+11 | 184.3 | 340.3 | 0.0001102 | 0.002364 |
-| humaneval | mock-qwen2.5-0.5b | weighted_vote | 4 | 0.542 [0.396, 0.688] | 2.428e+11 | 245.8 | 453.7 | 0.0001468 | 0.002911 |
-| humaneval | mock-qwen2.5-0.5b | weighted_vote | 8 | 0.542 [0.396, 0.688] | 4.856e+11 | 491.5 | 907.3 | 0.0002936 | 0.005061 |
-| humaneval | mock-qwen2.5-0.5b | weighted_vote | 16 | 0.500 [0.354, 0.646] | 9.7e+11 | 981.7 | 1963 | 0.0006347 | 0.008595 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.001675 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n | 2 | 0.604 [0.458, 0.729] | 3.819e+11 | 124 | 205.2 | 6.692e-05 | 0.002172 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n | 3 | 0.646 [0.500, 0.771] | 5.719e+11 | 185.7 | 287.5 | 9.362e-05 | 0.003481 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n | 4 | 0.646 [0.500, 0.771] | 7.626e+11 | 247.6 | 383.4 | 0.0001249 | 0.003144 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n | 8 | 0.646 [0.500, 0.771] | 1.519e+12 | 493.2 | 763.7 | 0.0002479 | 0.005238 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n | 16 | 0.646 [0.500, 0.771] | 3.041e+12 | 987.5 | 1529 | 0.0004968 | 0.008823 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_length | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.0001663 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_length | 2 | 0.958 [0.896, 1.000] | 3.819e+11 | 124 | 129.4 | 4.219e-05 | 0.0001939 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_length | 3 | 1.000 [1.000, 1.000] | 5.719e+11 | 185.7 | 185.7 | 6.047e-05 | 0.0002107 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_length | 4 | 1.000 [1.000, 1.000] | 7.626e+11 | 247.6 | 247.6 | 8.065e-05 | 0.0002637 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_length | 8 | 1.000 [1.000, 1.000] | 1.519e+12 | 493.2 | 493.2 | 0.0001601 | 0.0003322 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_length | 16 | 1.000 [1.000, 1.000] | 3.041e+12 | 987.5 | 987.5 | 0.0003208 | 0.0004681 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_oracle | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.03563 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_oracle | 2 | 0.958 [0.896, 1.000] | 3.819e+11 | 124 | 129.4 | 4.219e-05 | 0.07369 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_oracle | 3 | 1.000 [1.000, 1.000] | 5.719e+11 | 185.7 | 185.7 | 6.047e-05 | 0.1056 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_oracle | 4 | 1.000 [1.000, 1.000] | 7.626e+11 | 247.6 | 247.6 | 8.065e-05 | 0.1479 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_oracle | 8 | 1.000 [1.000, 1.000] | 1.519e+12 | 493.2 | 493.2 | 0.0001601 | 0.3073 |
-| humaneval | mock-qwen2.5-1.5b | best_of_n_oracle | 16 | 1.000 [1.000, 1.000] | 3.041e+12 | 987.5 | 987.5 | 0.0003208 | 0.6527 |
-| humaneval | mock-qwen2.5-1.5b | greedy | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.0001392 |
-| humaneval | mock-qwen2.5-1.5b | self_consistency | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.0001636 |
-| humaneval | mock-qwen2.5-1.5b | self_consistency | 2 | 0.667 [0.542, 0.792] | 3.819e+11 | 124 | 186 | 6.065e-05 | 0.0001879 |
-| humaneval | mock-qwen2.5-1.5b | self_consistency | 3 | 0.646 [0.500, 0.771] | 5.719e+11 | 185.7 | 287.5 | 9.362e-05 | 0.0002179 |
-| humaneval | mock-qwen2.5-1.5b | self_consistency | 4 | 0.833 [0.729, 0.938] | 7.626e+11 | 247.6 | 297.1 | 9.678e-05 | 0.0002532 |
-| humaneval | mock-qwen2.5-1.5b | self_consistency | 8 | 0.583 [0.438, 0.708] | 1.519e+12 | 493.2 | 845.5 | 0.0002745 | 0.0004175 |
-| humaneval | mock-qwen2.5-1.5b | self_consistency | 16 | 0.812 [0.688, 0.917] | 3.041e+12 | 987.5 | 1215 | 0.0003949 | 0.0004743 |
-| humaneval | mock-qwen2.5-1.5b | step_search | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.002719 |
-| humaneval | mock-qwen2.5-1.5b | step_search | 2 | 0.604 [0.458, 0.750] | 5.038e+11 | 163.6 | 270.7 | 7.683e-05 | 0.002901 |
-| humaneval | mock-qwen2.5-1.5b | step_search | 3 | 0.500 [0.354, 0.625] | 8.129e+11 | 263.9 | 527.8 | 0.0001441 | 0.003142 |
-| humaneval | mock-qwen2.5-1.5b | step_search | 4 | 0.500 [0.354, 0.625] | 8.129e+11 | 263.9 | 527.8 | 0.0001441 | 0.002859 |
-| humaneval | mock-qwen2.5-1.5b | step_search | 8 | 0.667 [0.542, 0.812] | 1.633e+12 | 530.1 | 795.1 | 0.000217 | 0.004052 |
-| humaneval | mock-qwen2.5-1.5b | step_search | 16 | 0.667 [0.542, 0.812] | 2.876e+12 | 933.6 | 1400 | 0.0003726 | 0.006917 |
-| humaneval | mock-qwen2.5-1.5b | weighted_vote | 1 | 0.667 [0.542, 0.792] | 1.916e+11 | 62.21 | 93.31 | 3.052e-05 | 0.001678 |
-| humaneval | mock-qwen2.5-1.5b | weighted_vote | 2 | 0.604 [0.458, 0.729] | 3.819e+11 | 124 | 205.2 | 6.692e-05 | 0.002445 |
-| humaneval | mock-qwen2.5-1.5b | weighted_vote | 3 | 0.562 [0.417, 0.708] | 5.719e+11 | 185.7 | 330.1 | 0.0001075 | 0.003006 |
-| humaneval | mock-qwen2.5-1.5b | weighted_vote | 4 | 0.667 [0.521, 0.792] | 7.626e+11 | 247.6 | 371.4 | 0.000121 | 0.003351 |
-| humaneval | mock-qwen2.5-1.5b | weighted_vote | 8 | 0.521 [0.375, 0.667] | 1.519e+12 | 493.2 | 947 | 0.0003074 | 0.005574 |
-| humaneval | mock-qwen2.5-1.5b | weighted_vote | 16 | 0.562 [0.417, 0.708] | 3.041e+12 | 987.5 | 1756 | 0.0005704 | 0.01216 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 0.0009871 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n | 2 | 0.625 [0.479, 0.771] | 1.721e+11 | 174.2 | 278.7 | 0.0001078 | 0.0008766 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n | 3 | 0.729 [0.604, 0.854] | 2.582e+11 | 261.3 | 358.4 | 0.0001387 | 0.001313 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n | 4 | 0.729 [0.604, 0.854] | 3.443e+11 | 348.5 | 477.9 | 0.0001849 | 0.001802 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n | 8 | 0.833 [0.729, 0.938] | 6.884e+11 | 696.8 | 836.1 | 0.0003235 | 0.004121 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n | 16 | 0.958 [0.896, 1.000] | 1.376e+12 | 1393 | 1454 | 0.0005623 | 0.007983 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_length | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 3.031e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_length | 2 | 0.625 [0.479, 0.771] | 1.721e+11 | 174.2 | 278.7 | 0.0001078 | 6.199e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_length | 3 | 0.729 [0.604, 0.854] | 2.582e+11 | 261.3 | 358.4 | 0.0001387 | 7.204e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_length | 4 | 0.729 [0.604, 0.854] | 3.443e+11 | 348.5 | 477.9 | 0.0001849 | 9.185e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_length | 8 | 0.854 [0.750, 0.938] | 6.884e+11 | 696.8 | 815.7 | 0.0003156 | 0.0001768 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_length | 16 | 0.979 [0.938, 1.000] | 1.376e+12 | 1393 | 1423 | 0.0005503 | 0.0003396 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_oracle | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 3.176e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_oracle | 2 | 0.625 [0.479, 0.771] | 1.721e+11 | 174.2 | 278.7 | 0.0001078 | 6.342e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_oracle | 3 | 0.729 [0.604, 0.854] | 2.582e+11 | 261.3 | 358.4 | 0.0001387 | 7.972e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_oracle | 4 | 0.729 [0.604, 0.854] | 3.443e+11 | 348.5 | 477.9 | 0.0001849 | 9.824e-05 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_oracle | 8 | 0.854 [0.750, 0.938] | 6.884e+11 | 696.8 | 815.7 | 0.0003156 | 0.0001882 |
-| synthetic | mock-qwen2.5-0.5b | best_of_n_oracle | 16 | 0.979 [0.938, 1.000] | 1.376e+12 | 1393 | 1423 | 0.0005503 | 0.0003716 |
-| synthetic | mock-qwen2.5-0.5b | greedy | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 3.174e-05 |
-| synthetic | mock-qwen2.5-0.5b | self_consistency | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 3.158e-05 |
-| synthetic | mock-qwen2.5-0.5b | self_consistency | 2 | 0.354 [0.229, 0.500] | 1.721e+11 | 174.2 | 491.8 | 0.0001903 | 5.117e-05 |
-| synthetic | mock-qwen2.5-0.5b | self_consistency | 3 | 0.396 [0.250, 0.542] | 2.582e+11 | 261.3 | 660.2 | 0.0002554 | 7.056e-05 |
-| synthetic | mock-qwen2.5-0.5b | self_consistency | 4 | 0.479 [0.333, 0.625] | 3.443e+11 | 348.5 | 727.2 | 0.0002814 | 9.134e-05 |
-| synthetic | mock-qwen2.5-0.5b | self_consistency | 8 | 0.646 [0.521, 0.771] | 6.884e+11 | 696.8 | 1079 | 0.0004174 | 0.0001766 |
-| synthetic | mock-qwen2.5-0.5b | self_consistency | 16 | 0.708 [0.583, 0.833] | 1.376e+12 | 1393 | 1967 | 0.0007607 | 0.0003335 |
-| synthetic | mock-qwen2.5-0.5b | step_search | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 0.0005386 |
-| synthetic | mock-qwen2.5-0.5b | step_search | 2 | 0.500 [0.354, 0.646] | 2.322e+11 | 235 | 470.1 | 0.000153 | 0.001067 |
-| synthetic | mock-qwen2.5-0.5b | step_search | 3 | 0.417 [0.292, 0.542] | 3.783e+11 | 382.9 | 918.9 | 0.0002863 | 0.001602 |
-| synthetic | mock-qwen2.5-0.5b | step_search | 4 | 0.417 [0.292, 0.542] | 3.783e+11 | 382.9 | 918.9 | 0.0002863 | 0.001605 |
-| synthetic | mock-qwen2.5-0.5b | step_search | 8 | 0.542 [0.396, 0.688] | 7.558e+11 | 764.9 | 1412 | 0.0004403 | 0.002771 |
-| synthetic | mock-qwen2.5-0.5b | step_search | 16 | 0.604 [0.458, 0.750] | 1.341e+12 | 1357 | 2246 | 0.0006784 | 0.004388 |
-| synthetic | mock-qwen2.5-0.5b | weighted_vote | 1 | 0.354 [0.229, 0.500] | 8.611e+10 | 87.15 | 246.1 | 9.522e-05 | 0.0005665 |
-| synthetic | mock-qwen2.5-0.5b | weighted_vote | 2 | 0.625 [0.479, 0.771] | 1.721e+11 | 174.2 | 278.7 | 0.0001078 | 0.0008938 |
-| synthetic | mock-qwen2.5-0.5b | weighted_vote | 3 | 0.729 [0.604, 0.854] | 2.582e+11 | 261.3 | 358.4 | 0.0001387 | 0.001213 |
-| synthetic | mock-qwen2.5-0.5b | weighted_vote | 4 | 0.729 [0.604, 0.854] | 3.443e+11 | 348.5 | 477.9 | 0.0001849 | 0.001668 |
-| synthetic | mock-qwen2.5-0.5b | weighted_vote | 8 | 0.854 [0.750, 0.938] | 6.884e+11 | 696.8 | 815.7 | 0.0003156 | 0.003569 |
-| synthetic | mock-qwen2.5-0.5b | weighted_vote | 16 | 0.979 [0.938, 1.000] | 1.376e+12 | 1393 | 1423 | 0.0005503 | 0.006408 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 0.0005547 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n | 2 | 0.792 [0.667, 0.896] | 5.353e+11 | 173.8 | 219.6 | 8.484e-05 | 0.000843 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n | 3 | 0.833 [0.729, 0.938] | 8.035e+11 | 260.9 | 313.1 | 0.000121 | 0.001269 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n | 4 | 0.917 [0.833, 0.979] | 1.071e+12 | 347.8 | 379.4 | 0.0001466 | 0.002541 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n | 8 | 0.979 [0.938, 1.000] | 2.142e+12 | 695.5 | 710.3 | 0.0002745 | 0.007428 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n | 16 | 0.979 [0.938, 1.000] | 4.285e+12 | 1391 | 1421 | 0.0005492 | 0.007633 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_length | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 3.293e-05 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_length | 2 | 0.792 [0.667, 0.896] | 5.353e+11 | 173.8 | 219.6 | 8.484e-05 | 5.14e-05 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_length | 3 | 0.833 [0.729, 0.938] | 8.035e+11 | 260.9 | 313.1 | 0.000121 | 7.151e-05 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_length | 4 | 0.917 [0.833, 0.979] | 1.071e+12 | 347.8 | 379.4 | 0.0001466 | 0.0001055 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_length | 8 | 1.000 [1.000, 1.000] | 2.142e+12 | 695.5 | 695.5 | 0.0002688 | 0.0001821 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_length | 16 | 1.000 [1.000, 1.000] | 4.285e+12 | 1391 | 1391 | 0.0005377 | 0.000339 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_oracle | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 3.237e-05 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_oracle | 2 | 0.792 [0.667, 0.896] | 5.353e+11 | 173.8 | 219.6 | 8.484e-05 | 5.558e-05 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_oracle | 3 | 0.833 [0.729, 0.938] | 8.035e+11 | 260.9 | 313.1 | 0.000121 | 7.656e-05 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_oracle | 4 | 0.917 [0.833, 0.979] | 1.071e+12 | 347.8 | 379.4 | 0.0001466 | 0.0001069 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_oracle | 8 | 1.000 [1.000, 1.000] | 2.142e+12 | 695.5 | 695.5 | 0.0002688 | 0.0001985 |
-| synthetic | mock-qwen2.5-1.5b | best_of_n_oracle | 16 | 1.000 [1.000, 1.000] | 4.285e+12 | 1391 | 1391 | 0.0005377 | 0.0003643 |
-| synthetic | mock-qwen2.5-1.5b | greedy | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 3.018e-05 |
-| synthetic | mock-qwen2.5-1.5b | self_consistency | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 3.157e-05 |
-| synthetic | mock-qwen2.5-1.5b | self_consistency | 2 | 0.604 [0.458, 0.750] | 5.353e+11 | 173.8 | 287.7 | 0.0001112 | 5.162e-05 |
-| synthetic | mock-qwen2.5-1.5b | self_consistency | 3 | 0.688 [0.542, 0.812] | 8.035e+11 | 260.9 | 379.5 | 0.0001467 | 7.179e-05 |
-| synthetic | mock-qwen2.5-1.5b | self_consistency | 4 | 0.771 [0.646, 0.896] | 1.071e+12 | 347.8 | 451.2 | 0.0001744 | 9.322e-05 |
-| synthetic | mock-qwen2.5-1.5b | self_consistency | 8 | 0.833 [0.729, 0.938] | 2.142e+12 | 695.5 | 834.6 | 0.0003226 | 0.0001787 |
-| synthetic | mock-qwen2.5-1.5b | self_consistency | 16 | 0.896 [0.792, 0.979] | 4.285e+12 | 1391 | 1553 | 0.0006002 | 0.0003297 |
-| synthetic | mock-qwen2.5-1.5b | step_search | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 0.0005858 |
-| synthetic | mock-qwen2.5-1.5b | step_search | 2 | 0.729 [0.604, 0.854] | 7.217e+11 | 234.3 | 321.3 | 0.0001045 | 0.001116 |
-| synthetic | mock-qwen2.5-1.5b | step_search | 3 | 0.646 [0.500, 0.771] | 1.176e+12 | 381.7 | 591 | 0.0001839 | 0.001812 |
-| synthetic | mock-qwen2.5-1.5b | step_search | 4 | 0.646 [0.500, 0.771] | 1.176e+12 | 381.7 | 591 | 0.0001839 | 0.002243 |
-| synthetic | mock-qwen2.5-1.5b | step_search | 8 | 0.771 [0.646, 0.875] | 2.351e+12 | 763.2 | 990.1 | 0.0003084 | 0.002786 |
-| synthetic | mock-qwen2.5-1.5b | step_search | 16 | 0.792 [0.667, 0.896] | 4.169e+12 | 1353 | 1710 | 0.0005159 | 0.00455 |
-| synthetic | mock-qwen2.5-1.5b | weighted_vote | 1 | 0.604 [0.458, 0.750] | 2.676e+11 | 86.9 | 143.8 | 5.557e-05 | 0.0005654 |
-| synthetic | mock-qwen2.5-1.5b | weighted_vote | 2 | 0.792 [0.667, 0.896] | 5.353e+11 | 173.8 | 219.6 | 8.484e-05 | 0.0009302 |
-| synthetic | mock-qwen2.5-1.5b | weighted_vote | 3 | 0.833 [0.729, 0.938] | 8.035e+11 | 260.9 | 313.1 | 0.000121 | 0.00131 |
-| synthetic | mock-qwen2.5-1.5b | weighted_vote | 4 | 0.917 [0.833, 0.979] | 1.071e+12 | 347.8 | 379.4 | 0.0001466 | 0.001707 |
-| synthetic | mock-qwen2.5-1.5b | weighted_vote | 8 | 1.000 [1.000, 1.000] | 2.142e+12 | 695.5 | 695.5 | 0.0002688 | 0.003769 |
-| synthetic | mock-qwen2.5-1.5b | weighted_vote | 16 | 1.000 [1.000, 1.000] | 4.285e+12 | 1391 | 1391 | 0.0005377 | 0.006814 |
+| task | model | strategy | budget | accuracy_ci | mean_flops | mean_tokens | tokens_per_correct | dollars_per_correct |
+|---|---|---|---|---|---|---|---|---|
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 1 | 0.238 [0.201, 0.276] | 1.029e+11 | 104.2 | 438 | 8.171e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 2 | 0.268 [0.232, 0.307] | 2.065e+11 | 209 | 778.9 | 0.0001463 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 4 | 0.285 [0.246, 0.321] | 4.15e+11 | 420 | 1476 | 0.0002802 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 8 | 0.276 [0.238, 0.317] | 8.253e+11 | 835.3 | 3022 | 0.0005665 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 16 | 0.236 [0.201, 0.272] | 1.649e+12 | 1669 | 7081 | 0.001326 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 1 | 0.238 [0.201, 0.276] | 1.029e+11 | 104.2 | 438 | 8.171e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 2 | 0.274 [0.236, 0.313] | 2.065e+11 | 209 | 761.6 | 0.000143 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 4 | 0.280 [0.242, 0.317] | 4.15e+11 | 420 | 1497 | 0.0002842 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 8 | 0.260 [0.224, 0.297] | 8.253e+11 | 835.3 | 3210 | 0.0006019 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 16 | 0.246 [0.209, 0.283] | 1.649e+12 | 1669 | 6788 | 0.001271 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 1 | 0.238 [0.201, 0.276] | 1.029e+11 | 104.2 | 438 | 8.171e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 2 | 0.297 [0.258, 0.335] | 2.065e+11 | 209 | 704.2 | 0.0001323 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 4 | 0.362 [0.319, 0.402] | 4.15e+11 | 420 | 1161 | 0.0002204 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 8 | 0.431 [0.390, 0.476] | 8.253e+11 | 835.3 | 1938 | 0.0003634 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 16 | 0.488 [0.443, 0.533] | 1.649e+12 | 1669 | 3422 | 0.0006407 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | greedy | 1 | 0.272 [0.234, 0.311] | 1.031e+11 | 104.4 | 383.2 | 7.18e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 1 | 0.238 [0.201, 0.276] | 1.029e+11 | 104.2 | 438 | 8.171e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 2 | 0.238 [0.201, 0.276] | 2.065e+11 | 209 | 878.8 | 0.000165 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 4 | 0.250 [0.211, 0.287] | 4.15e+11 | 420 | 1680 | 0.0003189 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 8 | 0.272 [0.234, 0.311] | 8.253e+11 | 835.3 | 3067 | 0.0005749 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 16 | 0.270 [0.232, 0.309] | 1.649e+12 | 1669 | 6176 | 0.001156 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | step_search | 1 | 0.238 [0.201, 0.276] | 1.029e+11 | 104.2 | 438 | 8.171e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | step_search | 2 | 0.394 [0.350, 0.437] | 2.277e+11 | 230.5 | 584.5 | 0.0001047 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | step_search | 4 | 0.386 [0.341, 0.429] | 3.539e+11 | 358.1 | 927.4 | 0.0001678 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | step_search | 8 | 0.392 [0.348, 0.435] | 7.109e+11 | 719.4 | 1834 | 0.0003325 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | step_search | 16 | 0.380 [0.335, 0.421] | 1.217e+12 | 1232 | 3240 | 0.0005856 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 1 | 0.238 [0.201, 0.276] | 1.029e+11 | 104.2 | 438 | 8.171e-05 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 2 | 0.268 [0.232, 0.307] | 2.065e+11 | 209 | 778.9 | 0.0001463 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 4 | 0.285 [0.246, 0.323] | 4.15e+11 | 420 | 1476 | 0.0002802 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 8 | 0.287 [0.248, 0.325] | 8.253e+11 | 835.3 | 2914 | 0.0005464 |
+| chartqa | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 16 | 0.270 [0.232, 0.309] | 1.649e+12 | 1669 | 6176 | 0.001156 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 1 | 0.508 [0.461, 0.551] | 3.124e+11 | 101.2 | 199.1 | 3.47e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 2 | 0.494 [0.447, 0.539] | 6.248e+11 | 202.4 | 409.7 | 7.142e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 4 | 0.502 [0.457, 0.547] | 1.25e+12 | 404.8 | 806.2 | 0.0001406 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 8 | 0.500 [0.457, 0.545] | 2.499e+12 | 809.5 | 1619 | 0.0002823 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 16 | 0.480 [0.439, 0.524] | 5e+12 | 1619 | 3376 | 0.000589 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 1 | 0.508 [0.461, 0.551] | 3.124e+11 | 101.2 | 199.1 | 3.47e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 2 | 0.508 [0.461, 0.551] | 6.248e+11 | 202.4 | 398.2 | 6.942e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 4 | 0.508 [0.461, 0.551] | 1.25e+12 | 404.8 | 796.6 | 0.0001389 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 8 | 0.508 [0.461, 0.551] | 2.499e+12 | 809.5 | 1593 | 0.0002777 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 16 | 0.488 [0.443, 0.533] | 5e+12 | 1619 | 3320 | 0.0005791 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 1 | 0.508 [0.461, 0.551] | 3.124e+11 | 101.2 | 199.1 | 3.47e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 2 | 0.571 [0.526, 0.616] | 6.248e+11 | 202.4 | 354.3 | 6.176e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 4 | 0.628 [0.585, 0.671] | 1.25e+12 | 404.8 | 644.5 | 0.0001124 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 8 | 0.691 [0.648, 0.734] | 2.499e+12 | 809.5 | 1171 | 0.0002042 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 16 | 0.732 [0.691, 0.772] | 5e+12 | 1619 | 2213 | 0.0003861 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | greedy | 1 | 0.543 [0.500, 0.587] | 3.125e+11 | 101.2 | 186.5 | 3.253e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 1 | 0.508 [0.461, 0.551] | 3.124e+11 | 101.2 | 199.1 | 3.47e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 2 | 0.508 [0.461, 0.551] | 6.248e+11 | 202.4 | 398.2 | 6.942e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 4 | 0.520 [0.476, 0.565] | 1.25e+12 | 404.8 | 777.9 | 0.0001356 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 8 | 0.526 [0.482, 0.571] | 2.499e+12 | 809.5 | 1538 | 0.0002681 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 16 | 0.543 [0.498, 0.587] | 5e+12 | 1619 | 2984 | 0.0005206 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | step_search | 1 | 0.508 [0.461, 0.551] | 3.124e+11 | 101.2 | 199.1 | 3.47e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | step_search | 2 | 0.474 [0.429, 0.518] | 7.188e+11 | 232.8 | 491.6 | 9.269e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | step_search | 4 | 0.470 [0.425, 0.514] | 1.142e+12 | 369.9 | 787.9 | 0.0001481 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | step_search | 8 | 0.451 [0.407, 0.498] | 2.277e+12 | 737.6 | 1635 | 0.0003062 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | step_search | 16 | 0.455 [0.411, 0.502] | 3.939e+12 | 1276 | 2802 | 0.000532 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 1 | 0.508 [0.461, 0.551] | 3.124e+11 | 101.2 | 199.1 | 3.47e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 2 | 0.494 [0.447, 0.539] | 6.248e+11 | 202.4 | 409.7 | 7.142e-05 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 4 | 0.502 [0.459, 0.547] | 1.25e+12 | 404.8 | 806.2 | 0.0001406 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 8 | 0.512 [0.470, 0.557] | 2.499e+12 | 809.5 | 1580 | 0.0002755 |
+| chartqa | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 16 | 0.533 [0.490, 0.577] | 5e+12 | 1619 | 3041 | 0.0005305 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 1 | 0.344 [0.300, 0.386] | 4.22e+11 | 428 | 1229 | 0.0005824 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 2 | 0.403 [0.357, 0.447] | 8.453e+11 | 856.6 | 2105 | 0.0009977 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 4 | 0.429 [0.383, 0.476] | 1.69e+12 | 1711 | 3933 | 0.001864 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 8 | 0.449 [0.403, 0.497] | 3.371e+12 | 3413 | 7493 | 0.003549 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 16 | 0.436 [0.391, 0.483] | 6.744e+12 | 6833 | 1.541e+04 | 0.007298 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 1 | 0.344 [0.300, 0.386] | 4.22e+11 | 428 | 1229 | 0.0005824 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 2 | 0.368 [0.323, 0.412] | 8.453e+11 | 856.6 | 2313 | 0.001096 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 4 | 0.379 [0.333, 0.423] | 1.69e+12 | 1711 | 4549 | 0.002156 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 8 | 0.359 [0.315, 0.402] | 3.371e+12 | 3413 | 9536 | 0.004517 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 16 | 0.333 [0.292, 0.377] | 6.744e+12 | 6833 | 2.048e+04 | 0.009701 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 1 | 0.344 [0.300, 0.386] | 4.22e+11 | 428 | 1229 | 0.0005824 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 2 | 0.489 [0.444, 0.533] | 8.453e+11 | 856.6 | 1732 | 0.0008212 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 4 | 0.636 [0.593, 0.681] | 1.69e+12 | 1711 | 2646 | 0.001255 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 8 | 0.718 [0.677, 0.758] | 3.371e+12 | 3413 | 4675 | 0.002214 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 16 | 0.810 [0.774, 0.845] | 6.744e+12 | 6833 | 8375 | 0.003967 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | greedy | 1 | 0.430 [0.382, 0.474] | 4.198e+11 | 424.9 | 990.7 | 0.0004688 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 1 | 0.344 [0.300, 0.386] | 4.22e+11 | 428 | 1229 | 0.0005824 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 2 | 0.344 [0.300, 0.386] | 8.453e+11 | 856.6 | 2462 | 0.001167 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 4 | 0.440 [0.394, 0.485] | 1.69e+12 | 1711 | 3843 | 0.001822 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 8 | 0.518 [0.472, 0.564] | 3.371e+12 | 3413 | 6505 | 0.003081 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 16 | 0.545 [0.499, 0.590] | 6.744e+12 | 6833 | 1.235e+04 | 0.005849 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | step_search | 1 | 0.344 [0.300, 0.386] | 4.22e+11 | 428 | 1229 | 0.0005824 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | step_search | 2 | 0.341 [0.295, 0.384] | 1.087e+12 | 1102 | 3184 | 0.001179 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | step_search | 4 | 0.359 [0.314, 0.402] | 1.699e+12 | 1724 | 4727 | 0.001691 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | step_search | 8 | 0.404 [0.359, 0.449] | 3.359e+12 | 3403 | 8321 | 0.002965 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | step_search | 16 | 0.434 [0.389, 0.478] | 5.915e+12 | 5992 | 1.351e+04 | 0.004598 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 1 | 0.344 [0.300, 0.386] | 4.22e+11 | 428 | 1229 | 0.0005824 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 2 | 0.403 [0.357, 0.447] | 8.453e+11 | 856.6 | 2105 | 0.0009977 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 4 | 0.475 [0.428, 0.521] | 1.69e+12 | 1711 | 3566 | 0.00169 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 8 | 0.553 [0.510, 0.599] | 3.371e+12 | 3413 | 6125 | 0.002901 |
+| gsm8k | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 16 | 0.559 [0.515, 0.602] | 6.744e+12 | 6833 | 1.212e+04 | 0.005744 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 1 | 0.617 [0.575, 0.662] | 1.14e+12 | 371.5 | 595.6 | 0.0002705 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 2 | 0.644 [0.599, 0.686] | 2.275e+12 | 740.2 | 1136 | 0.0005156 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 4 | 0.647 [0.600, 0.690] | 4.576e+12 | 1487 | 2271 | 0.001033 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 8 | 0.648 [0.601, 0.692] | 9.13e+12 | 2966 | 4547 | 0.002065 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 16 | 0.673 [0.627, 0.716] | 1.823e+13 | 5923 | 8620 | 0.003914 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 1 | 0.617 [0.575, 0.662] | 1.14e+12 | 371.5 | 595.6 | 0.0002705 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 2 | 0.609 [0.564, 0.655] | 2.275e+12 | 740.2 | 1200 | 0.0005446 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 4 | 0.637 [0.593, 0.682] | 4.576e+12 | 1487 | 2330 | 0.001059 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 8 | 0.616 [0.569, 0.662] | 9.13e+12 | 2966 | 4770 | 0.002167 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 16 | 0.611 [0.565, 0.655] | 1.823e+13 | 5923 | 9619 | 0.004367 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 1 | 0.617 [0.575, 0.662] | 1.14e+12 | 371.5 | 595.6 | 0.0002705 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 2 | 0.748 [0.705, 0.789] | 2.275e+12 | 740.2 | 979.7 | 0.0004445 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 4 | 0.841 [0.808, 0.874] | 4.576e+12 | 1487 | 1757 | 0.0007987 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 8 | 0.919 [0.895, 0.943] | 9.13e+12 | 2966 | 3212 | 0.001459 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 16 | 0.955 [0.934, 0.973] | 1.823e+13 | 5923 | 6181 | 0.002806 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | greedy | 1 | 0.700 [0.658, 0.741] | 1.166e+12 | 378.8 | 534.1 | 0.0002443 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 1 | 0.617 [0.575, 0.662] | 1.14e+12 | 371.5 | 595.6 | 0.0002705 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 2 | 0.617 [0.575, 0.662] | 2.275e+12 | 740.2 | 1188 | 0.0005393 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 4 | 0.709 [0.668, 0.752] | 4.576e+12 | 1487 | 2071 | 0.0009417 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 8 | 0.772 [0.733, 0.809] | 9.13e+12 | 2966 | 3819 | 0.001735 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 16 | 0.798 [0.759, 0.834] | 1.823e+13 | 5923 | 7392 | 0.003356 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | step_search | 1 | 0.617 [0.575, 0.662] | 1.14e+12 | 371.5 | 595.6 | 0.0002705 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | step_search | 2 | 0.618 [0.572, 0.664] | 2.771e+12 | 904.9 | 1453 | 0.000505 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | step_search | 4 | 0.605 [0.559, 0.652] | 4.219e+12 | 1379 | 2264 | 0.0007749 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | step_search | 8 | 0.645 [0.600, 0.689] | 8.312e+12 | 2706 | 4139 | 0.001408 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | step_search | 16 | 0.654 [0.609, 0.697] | 1.453e+13 | 4723 | 7144 | 0.002312 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 1 | 0.617 [0.575, 0.662] | 1.14e+12 | 371.5 | 595.6 | 0.0002705 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 2 | 0.644 [0.599, 0.686] | 2.275e+12 | 740.2 | 1136 | 0.0005156 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 4 | 0.677 [0.634, 0.719] | 4.576e+12 | 1487 | 2164 | 0.0009836 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 8 | 0.764 [0.724, 0.803] | 9.13e+12 | 2966 | 3880 | 0.001762 |
+| gsm8k | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 16 | 0.824 [0.789, 0.858] | 1.823e+13 | 5923 | 7173 | 0.003257 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 1 | 0.283 [0.226, 0.341] | 3.577e+11 | 362 | 1281 | 0.0004738 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 2 | 0.276 [0.217, 0.337] | 7.207e+11 | 729.4 | 2639 | 0.0009801 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 4 | 0.276 [0.213, 0.342] | 1.445e+12 | 1463 | 5291 | 0.001968 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 8 | 0.266 [0.205, 0.333] | 2.897e+12 | 2932 | 1.101e+04 | 0.004103 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n | 16 | 0.303 [0.236, 0.374] | 5.783e+12 | 5853 | 1.933e+04 | 0.007193 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 1 | 0.283 [0.226, 0.341] | 3.577e+11 | 362 | 1281 | 0.0004738 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 2 | 0.283 [0.224, 0.342] | 7.207e+11 | 729.4 | 2582 | 0.000959 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 4 | 0.295 [0.234, 0.358] | 1.445e+12 | 1463 | 4963 | 0.001846 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 8 | 0.268 [0.205, 0.333] | 2.897e+12 | 2932 | 1.093e+04 | 0.004072 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_length | 16 | 0.260 [0.199, 0.325] | 5.783e+12 | 5853 | 2.25e+04 | 0.008373 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 1 | 0.283 [0.226, 0.341] | 3.577e+11 | 362 | 1281 | 0.0004738 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 2 | 0.362 [0.297, 0.429] | 7.207e+11 | 729.4 | 2016 | 0.0007489 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 4 | 0.431 [0.358, 0.506] | 1.445e+12 | 1463 | 3394 | 0.001263 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 8 | 0.510 [0.435, 0.585] | 2.897e+12 | 2932 | 5747 | 0.002141 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | best_of_n_oracle | 16 | 0.587 [0.516, 0.659] | 5.783e+12 | 5853 | 9965 | 0.003708 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | greedy | 1 | 0.364 [0.293, 0.437] | 3.684e+11 | 372.8 | 1025 | 0.0003857 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 1 | 0.283 [0.226, 0.341] | 3.577e+11 | 362 | 1281 | 0.0004738 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 2 | 0.283 [0.226, 0.341] | 7.207e+11 | 729.4 | 2582 | 0.000959 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 4 | 0.287 [0.230, 0.346] | 1.445e+12 | 1463 | 5103 | 0.001899 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 8 | 0.297 [0.236, 0.358] | 2.897e+12 | 2932 | 9881 | 0.003681 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | self_consistency | 16 | 0.303 [0.240, 0.366] | 5.783e+12 | 5853 | 1.933e+04 | 0.007193 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | step_search | 1 | 0.283 [0.226, 0.341] | 3.577e+11 | 362 | 1281 | 0.0004738 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | step_search | 2 | 0.274 [0.217, 0.333] | 9.266e+11 | 937.8 | 3418 | 0.001129 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | step_search | 4 | 0.264 [0.209, 0.321] | 1.523e+12 | 1541 | 5832 | 0.001862 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | step_search | 8 | 0.268 [0.211, 0.325] | 3.087e+12 | 3124 | 1.164e+04 | 0.00372 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | step_search | 16 | 0.270 [0.211, 0.331] | 5.411e+12 | 5477 | 2.026e+04 | 0.006312 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 1 | 0.283 [0.226, 0.341] | 3.577e+11 | 362 | 1281 | 0.0004738 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 2 | 0.276 [0.217, 0.337] | 7.207e+11 | 729.4 | 2639 | 0.0009801 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 4 | 0.283 [0.220, 0.348] | 1.445e+12 | 1463 | 5177 | 0.001926 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 8 | 0.285 [0.220, 0.354] | 2.897e+12 | 2932 | 1.03e+04 | 0.003839 |
+| humaneval | Qwen/Qwen2.5-0.5B-Instruct | weighted_vote | 16 | 0.321 [0.254, 0.394] | 5.783e+12 | 5853 | 1.823e+04 | 0.006783 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 1 | 0.486 [0.417, 0.551] | 1.145e+12 | 370.7 | 763.2 | 0.0002863 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 2 | 0.474 [0.407, 0.541] | 2.289e+12 | 741.5 | 1566 | 0.0005874 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 4 | 0.480 [0.409, 0.553] | 4.554e+12 | 1475 | 3075 | 0.00115 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 8 | 0.472 [0.398, 0.545] | 9.063e+12 | 2936 | 6225 | 0.002321 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n | 16 | 0.425 [0.354, 0.498] | 1.811e+13 | 5865 | 1.381e+04 | 0.005144 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 1 | 0.486 [0.417, 0.551] | 1.145e+12 | 370.7 | 763.2 | 0.0002863 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 2 | 0.502 [0.433, 0.569] | 2.289e+12 | 741.5 | 1477 | 0.0005541 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 4 | 0.514 [0.441, 0.583] | 4.554e+12 | 1475 | 2868 | 0.001073 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 8 | 0.449 [0.376, 0.518] | 9.063e+12 | 2936 | 6535 | 0.002437 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_length | 16 | 0.455 [0.378, 0.530] | 1.811e+13 | 5865 | 1.288e+04 | 0.0048 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 1 | 0.486 [0.417, 0.551] | 1.145e+12 | 370.7 | 763.2 | 0.0002863 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 2 | 0.593 [0.524, 0.661] | 2.289e+12 | 741.5 | 1249 | 0.0004687 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 4 | 0.689 [0.624, 0.754] | 4.554e+12 | 1475 | 2141 | 0.0008005 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 8 | 0.762 [0.701, 0.823] | 9.063e+12 | 2936 | 3851 | 0.001436 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | best_of_n_oracle | 16 | 0.856 [0.805, 0.904] | 1.811e+13 | 5865 | 6854 | 0.002554 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | greedy | 1 | 0.549 [0.475, 0.622] | 1.137e+12 | 368.3 | 671.2 | 0.0002508 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 1 | 0.486 [0.417, 0.551] | 1.145e+12 | 370.7 | 763.2 | 0.0002863 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 2 | 0.486 [0.417, 0.551] | 2.289e+12 | 741.5 | 1526 | 0.0005727 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 4 | 0.494 [0.423, 0.561] | 4.554e+12 | 1475 | 2986 | 0.001117 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 8 | 0.508 [0.439, 0.577] | 9.063e+12 | 2936 | 5777 | 0.002154 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | self_consistency | 16 | 0.516 [0.447, 0.587] | 1.811e+13 | 5865 | 1.136e+04 | 0.004233 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | step_search | 1 | 0.486 [0.417, 0.551] | 1.145e+12 | 370.7 | 763.2 | 0.0002863 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | step_search | 2 | 0.498 [0.433, 0.563] | 2.948e+12 | 954.9 | 1918 | 0.0006346 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | step_search | 4 | 0.480 [0.417, 0.545] | 4.818e+12 | 1561 | 3254 | 0.001042 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | step_search | 8 | 0.492 [0.427, 0.559] | 9.681e+12 | 3136 | 6375 | 0.00204 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | step_search | 16 | 0.472 [0.407, 0.539] | 1.706e+13 | 5527 | 1.172e+04 | 0.003663 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 1 | 0.486 [0.417, 0.551] | 1.145e+12 | 370.7 | 763.2 | 0.0002863 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 2 | 0.474 [0.407, 0.541] | 2.289e+12 | 741.5 | 1566 | 0.0005874 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 4 | 0.492 [0.421, 0.563] | 4.554e+12 | 1475 | 2999 | 0.001121 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 8 | 0.516 [0.443, 0.591] | 9.063e+12 | 2936 | 5686 | 0.00212 |
+| humaneval | Qwen/Qwen2.5-1.5B-Instruct | weighted_vote | 16 | 0.508 [0.437, 0.583] | 1.811e+13 | 5865 | 1.154e+04 | 0.004301 |

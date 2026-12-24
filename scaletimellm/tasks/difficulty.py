@@ -10,6 +10,8 @@ from typing import Any
 from scaletimellm.backends.base import LMBackend
 from scaletimellm.tasks.base import Problem, Task
 
+PILOT_SEED_OFFSET = 10_000
+
 
 def _bucket(pass_rate: float) -> str:
     if pass_rate >= 0.75:
@@ -19,13 +21,21 @@ def _bucket(pass_rate: float) -> str:
     return "hard"
 
 
-def _fingerprint(problems: list[Problem], task: Task, backend: LMBackend, k: int, seed: int) -> str:
+def _fingerprint(
+    problems: list[Problem],
+    task: Task,
+    backend: LMBackend,
+    k: int,
+    seed: int,
+    max_new_tokens: int,
+) -> str:
     payload = {
         "task": task.name,
         "backend": backend.name,
         "n_params": backend.n_params,
         "k": k,
-        "seed": seed,
+        "seed": seed + PILOT_SEED_OFFSET,
+        "max_new_tokens": max_new_tokens,
         "ids": [problem.id for problem in problems],
         "golds": [problem.gold for problem in problems],
     }
@@ -51,7 +61,7 @@ def assign_difficulties(
     budget of the strategies being compared.
     """
     cache: dict[str, Any] | None = None
-    fingerprint = _fingerprint(problems, task, backend, k, seed)
+    fingerprint = _fingerprint(problems, task, backend, k, seed, max_new_tokens)
     path = Path(cache_path) if cache_path is not None else None
     if path is not None and path.exists():
         try:
@@ -72,14 +82,15 @@ def assign_difficulties(
 
     before = backend.cost_tokens
     entries: dict[str, Any] = {}
-    for problem in problems:
-        generations = backend.generate(
-            [task.prompt(problem)],
-            n=k,
-            temperature=temperature,
-            max_new_tokens=max_new_tokens,
-            seed=seed,
-        )[0]
+    # Separate seed: buckets must not come from the samples the strategies are scored on.
+    pilots = backend.generate(
+        [task.prompt(problem) for problem in problems],
+        n=k,
+        temperature=temperature,
+        max_new_tokens=max_new_tokens,
+        seed=seed + PILOT_SEED_OFFSET,
+    )
+    for problem, generations in zip(problems, pilots, strict=True):
         outcomes = []
         for generation in generations:
             answer = task.extract(generation.text)

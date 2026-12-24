@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import warnings
 from typing import Any
 
 from scaletimellm.tasks.answers import extract_final_number, numbers_match
@@ -29,6 +30,9 @@ class GSM8KTask(Task):
     name = "gsm8k"
     modality = "text"
 
+    def __init__(self, split: str = "test") -> None:
+        self.split = split
+
     def load(self, n_problems: int, seed: int) -> list[Problem]:
         """Load GSM8K, falling back to deterministic synthetic arithmetic."""
         problems: list[Problem] = []
@@ -36,7 +40,7 @@ class GSM8KTask(Task):
             try:
                 from datasets import load_dataset
 
-                dataset = load_dataset("openai/gsm8k", "main", split="test")
+                dataset = load_dataset("openai/gsm8k", "main", split=self.split)
                 order = list(range(len(dataset)))
                 import random
 
@@ -53,7 +57,7 @@ class GSM8KTask(Task):
                     )
                     problems.append(
                         Problem(
-                            id=f"gsm8k-{int(index):05d}",
+                            id=f"gsm8k-{self.split}-{int(index):05d}",
                             text=str(row["question"]),
                             gold=gold,
                             metadata={"source": "gsm8k", "task": self.name},
@@ -62,7 +66,8 @@ class GSM8KTask(Task):
                     )
                     if len(problems) >= n_problems:
                         return problems
-            except Exception:
+            except Exception as exc:
+                warnings.warn(f"gsm8k: real dataset not loaded: {exc!r}", stacklevel=2)
                 problems = []
         fallback = SyntheticTask().load(n_problems, seed=seed + 7_919)
         for index, problem in enumerate(fallback):

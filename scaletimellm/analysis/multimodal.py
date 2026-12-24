@@ -29,8 +29,8 @@ def _weighted_accuracy(cells: pd.DataFrame) -> tuple[float, float, float]:
         return float("nan"), float("nan"), float("nan")
     weights = cells["n_records"].to_numpy(dtype=float)
     values = cells["accuracy"].to_numpy(dtype=float)
-    return float((weights * values).sum() / weights.sum()), float(cells["ci_low"].min()), float(
-        cells["ci_high"].max()
+    return float((weights * values).sum() / weights.sum()), float(cells["pooled_ci_low"].iloc[0]), float(
+        cells["pooled_ci_high"].iloc[0]
     )
 
 
@@ -40,7 +40,8 @@ def build_multimodal_artifact(
     output_path: str | Path = "results/multimodal.json",
 ) -> dict[str, Any]:
     """Compare the text-task winner with chart-QA alternatives."""
-    source_task = "synthetic"
+    tasks = compute_payload["best_strategy_per_task"]
+    source_task = "gsm8k" if "gsm8k" in tasks else "synthetic"
     source_strategy = compute_payload["best_strategy_per_task"][source_task]
     source_budget = int(compute_payload["best_budget_per_task"][source_task])
     chart_best_strategy = compute_payload["best_strategy_per_task"]["chartqa"]

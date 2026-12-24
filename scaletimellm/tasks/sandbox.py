@@ -15,6 +15,8 @@ import resource
 import subprocess
 import sys
 import tempfile
+import threading
+from functools import lru_cache
 from pathlib import Path
 
 ALLOWED_IMPORTS = {
@@ -23,6 +25,7 @@ ALLOWED_IMPORTS = {
     "decimal",
     "fractions",
     "functools",
+    "hashlib",
     "heapq",
     "itertools",
     "math",
@@ -49,6 +52,10 @@ DENIED_IMPORTS = {
     "time",
     "urllib",
 }
+
+# Callers may grade from many threads. More processes than cores would make
+# correct programs hit the wall-clock timeout.
+_SLOTS = threading.BoundedSemaphore(8)
 
 
 class UnsafeCodeError(ValueError):
@@ -84,6 +91,7 @@ def _limits() -> None:  # pragma: no cover - executed in the child process
         pass
 
 
+@lru_cache(maxsize=65_536)
 def run_python_tests(
     candidate_code: str,
     test_code: str,
@@ -94,6 +102,7 @@ def run_python_tests(
 
     Returns ``(passed, captured_output)``.  Failures, syntax errors, disallowed
     imports and timeouts return ``False`` rather than raising.
+    Results are cached because strategies often grade the same program.
     """
     try:
         check_code_safety(candidate_code)
@@ -113,16 +122,17 @@ def run_python_tests(
             "HOME": directory,
         }
         try:
-            completed = subprocess.run(
-                [sys.executable, "-I", str(path)],
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                cwd=directory,
-                env=environment,
-                preexec_fn=_limits if os.name == "posix" else None,
-                check=False,
-            )
+            with _SLOTS:
+                completed = subprocess.run(
+                    [sys.executable, "-I", str(path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    cwd=directory,
+                    env=environment,
+                    preexec_fn=_limits if os.name == "posix" else None,
+                    check=False,
+                )
         except subprocess.TimeoutExpired:
             return False, f"timeout after {timeout:.2f}s"
         output = (completed.stdout + completed.stderr)[-4000:]

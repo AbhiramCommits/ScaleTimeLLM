@@ -36,6 +36,7 @@ class ModelConfig:
     dtype: str = "float32"
     device: str = "auto"
     trust_remote_code: bool = False
+    base_url: str | None = None
     mock_accuracy: float | None = None
     mock_verbosity: float = 1.0
 
@@ -58,12 +59,15 @@ class BackendConfig:
     fallback_to_mock: bool = True
     tensor_parallel_size: int = 1
     gpu_memory_utilization: float = 0.80
+    concurrency: int = 1
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.mock_accuracy <= 1.0:
             raise ValueError("backend.mock_accuracy must be in [0, 1]")
         if self.mock_verbosity <= 0:
             raise ValueError("backend.mock_verbosity must be positive")
+        if self.concurrency < 1:
+            raise ValueError("backend.concurrency must be at least 1")
 
 
 @dataclass
@@ -104,6 +108,8 @@ class ExperimentConfig:
     smoke: bool = False
     sandbox_timeout_s: float = 2.0
     offline: bool = False
+    # Fail instead of substituting synthetic problems for GSM8K or HumanEval.
+    require_real_data: bool = False
 
     def __post_init__(self) -> None:
         if not self.budgets or any(int(b) <= 0 for b in self.budgets):

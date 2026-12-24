@@ -1,0 +1,21 @@
+{
+  "backend": "vllm_server",
+  "eval_positive": 1115,
+  "eval_positive_rate": 0.46458333333333335,
+  "eval_rows": 2400,
+  "k": 8,
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "n_eval_problems": 300,
+  "n_params": 494032768,
+  "n_train_problems": 1500,
+  "paths": {
+    "eval": "artifacts/verifier_real/data/eval.jsonl",
+    "train": "artifacts/verifier_real/data/train.jsonl"
+  },
+  "seed": 0,
+  "synthetic": false,
+  "task": "gsm8k",
+  "train_positive": 5353,
+  "train_positive_rate": 0.44608333333333333,
+  "train_rows": 12000
+}

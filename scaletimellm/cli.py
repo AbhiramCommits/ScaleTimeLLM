@@ -131,6 +131,21 @@ def _cmd_bench_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_measure(args: argparse.Namespace) -> int:
+    from scaletimellm.serving.measure import measure_strategies
+
+    payload = measure_strategies(
+        load_config(args.config),
+        gpu_name=args.gpu,
+        gpu_price_per_hour=args.gpu_price_per_hour,
+        gpu_peak_tflops=args.gpu_peak_tflops,
+        latency_problems=args.latency_problems,
+        output_path=args.output,
+    )
+    print(f"{len(payload['rows'])} configurations written to {args.output}")
+    return 0
+
+
 def _cmd_report(args: argparse.Namespace) -> int:
     from scaletimellm.analysis.report import write_report
 
@@ -232,6 +247,15 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--seed", type=int, default=None)
     bench.add_argument("--output", default="results/serving_bench.json")
     bench.set_defaults(func=_cmd_bench_serve)
+
+    measure = sub.add_parser("measure", help="time and price every strategy on a vLLM server")
+    measure.add_argument("--config", default="configs/real.yaml")
+    measure.add_argument("--gpu", required=True, help="GPU name, recorded with the results")
+    measure.add_argument("--gpu-price-per-hour", type=float, required=True)
+    measure.add_argument("--gpu-peak-tflops", type=float, required=True, help="FP16 peak")
+    measure.add_argument("--latency-problems", type=int, default=24)
+    measure.add_argument("--output", default="results/measured_cost.json")
+    measure.set_defaults(func=_cmd_measure)
 
     report = sub.add_parser("report", help="regenerate analysis, tables, figures and summary")
     report.add_argument("--results-dir", default="results")

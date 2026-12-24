@@ -47,6 +47,17 @@ def make_backend(config: ExperimentConfig, model: ModelConfig, seed: int = 0) ->
             accuracy=accuracy,
             verbosity=verbosity,
         )
+    if config.backend.name.lower() == "vllm_server":
+        if not model.base_url:
+            raise ValueError(f"model {model.name} needs base_url for the vllm_server backend")
+        return get_backend(
+            "vllm_server",
+            model_name=model.name,
+            n_params=model.n_params,
+            base_url=model.base_url,
+            seed=seed,
+            concurrency=config.backend.concurrency,
+        )
     return get_backend(
         "hf",
         model_name=model.name,
@@ -61,12 +72,24 @@ def make_backend(config: ExperimentConfig, model: ModelConfig, seed: int = 0) ->
     )
 
 
-def make_task(config: ExperimentConfig, task_name: str) -> Task:
+def load_problems(config: ExperimentConfig, task: Task, n_problems: int, seed: int) -> list[Problem]:
+    """Load problems, refusing synthetic substitutes when real data is required."""
+    problems = task.load(n_problems, seed=seed)
+    source = str(problems[0].metadata.get("source", ""))
+    if config.require_real_data and source.endswith("_fallback"):
+        raise RuntimeError(f"{task.name} fell back to {source}; the real dataset did not load")
+    return problems
+
+
+def make_task(config: ExperimentConfig, task_name: str, split: str = "test") -> Task:
     """Construct a task with config-appropriate fallbacks."""
     kwargs: dict[str, Any] = {}
+    if task_name.lower() == "gsm8k":
+        kwargs["split"] = split
     if task_name.lower() in {"humaneval", "human_eval", "code"}:
         kwargs["timeout_s"] = config.sandbox_timeout_s
-    if task_name.lower() in {"chartqa", "chart", "multimodal"} and config.offline:
+    # Every backend here is text-only, so ChartQA images can never be used.
+    if task_name.lower() in {"chartqa", "chart", "multimodal"}:
         kwargs["force_synthetic"] = True
     return get_task(task_name, **kwargs)
 
@@ -201,7 +224,7 @@ def run_experiment(
     model = config.model
     backend = make_backend(config, model, seed=seed)
     task = make_task(config, task_name)
-    problems = task.load(n_problems, seed=seed)
+    problems = load_problems(config, task, n_problems, seed)
     records = []
     backend.reset_cost()
     for problem in problems:

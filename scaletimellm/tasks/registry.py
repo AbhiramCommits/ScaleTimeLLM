@@ -17,7 +17,7 @@ def get_task(name: str, **kwargs: Any) -> Task:
     if key in {"synthetic", "math", "synthetic_math"}:
         return SyntheticTask()
     if key in {"gsm8k", "gsm"}:
-        return GSM8KTask()
+        return GSM8KTask(**kwargs)
     if key in {"humaneval", "human_eval", "code"}:
         return HumanEvalTask(**kwargs)
     if key in {"chartqa", "chart", "multimodal"}:

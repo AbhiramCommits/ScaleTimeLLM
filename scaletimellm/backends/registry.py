@@ -15,7 +15,7 @@ def get_backend(name: str, **kwargs: Any) -> LMBackend:
     Parameters
     ----------
     name:
-        ``mock``, ``hf``/``transformers``, ``vllm``, or ``auto``.  ``auto``
+        ``mock``, ``hf``/``transformers``, ``vllm``, ``vllm_server``, or ``auto``.  ``auto``
         tries HF first and falls back to the mock when allowed.
     **kwargs:
         Forwarded to the backend constructor.  ``fallback_to_mock`` (default
@@ -55,6 +55,11 @@ def get_backend(name: str, **kwargs: Any) -> LMBackend:
                 stacklevel=2,
             )
             return MockLM(**_mock_kwargs(kwargs))
+    if key == "vllm_server":
+        # Never falls back: a sweep against a server must use that server.
+        from scaletimellm.backends.vllm_server import VLLMServerBackend
+
+        return VLLMServerBackend(**kwargs)
     if key == "auto":
         auto_kwargs = dict(kwargs)
         auto_kwargs["fallback_to_mock"] = False
